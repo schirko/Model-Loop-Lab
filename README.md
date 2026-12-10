@@ -16,7 +16,7 @@ Copy-Item .env.example .env
 
 ## Project documents
 
-- `Site-Milestones.md`: the plan and where each milestone stands
-- `Enhancements-and-Bugs.md`: the working list of what to do next
+- `docs/Site-Milestones.md`: the plan and where each milestone stands
+- `docs/Enhancements-and-Bugs.md`: the working list of what to do next
 - `Disaster-Recovery.md`: how to re-create every part of the project from scratch, from a new PC to the published site
 - `Beginning-End-Development-Guide.md`: how the pieces fit together, plus the full change log

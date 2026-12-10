@@ -16,7 +16,7 @@ code = nbf.v4.new_code_cell
 cells = [
     md("""# 04. Model collapse: where loops break
 
-**Notebook:** 04 of 4 · **Milestone:** M4 · **Code:** `src/collapse.py` · **Enhancements:** E-013 (Steps 1–7 and 9), E-014 (notes), E-037 (Step 8)
+**Notebook:** 04 of 4 · **Milestone:** M4 · **Code:** `src/collapse.py` · **Enhancements:** E-013 (Steps 1–7 and 10), E-014 (notes), E-037 (Step 8), E-038 (Step 9)
 
 Notebooks 02 and 03 asked whether a loop can make models **better**. This notebook asks the opposite question: what happens when models learn only from data that **other models made up**?
 
@@ -30,9 +30,9 @@ The experiment, on the same forest plots:
 | 1 | 15,000 plots **made up** by a generator that learned from generation 0's plots | The same real held-out plots |
 | 2 to 10 | 15,000 plots made up by a generator that learned from the **previous generation's made-up plots** | The same real held-out plots |
 
-The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage, and Step 8 tries other shares of real data, to find how little is enough.
+The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage, Step 8 tries other shares of real data, to find how little is enough, and Step 9 checks whether the made-up plots do harm or simply add nothing.
 
-**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on Scott's PC before Step 8 was added; Step 8 adds three more runs of about a minute each."""),
+**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on Scott's PC before Step 8 was added; Steps 8 and 9 add about 4 more minutes."""),
 
     md("""## Step 1. Setup
 
@@ -325,19 +325,68 @@ One row per generation shown and one column per share of real plots; below, each
 * **What this run cannot say.** Each share also means fewer real plots (25% is 3,750 of them). Whether the made-up plots do harm, or simply add nothing, would need one more comparison: the same model trained on the real plots alone.
 
 ### What's next and why
-The results go to the website: the collapse page and its new real-data chart."""),
+Step 8 can't tell whether the made-up plots hurt or simply add nothing, because a smaller share of real data also means fewer real plots. Step 9 trains on the real plots alone to find out."""),
 
-    md("""## Step 9. Save the collapse results for the website
+    md("""## Step 9. Harmful, or just useless?
+
+### What we're looking for
+For each share, the same model trained on **only** the real plots that share keeps (for 25%, 3,750 real plots and nothing made up), drawn three times at random, against the mixed runs from Step 8 (their average over generations 1 to 10). If real-only scores higher, the made-up plots did harm; if about the same, they added nothing; if lower, they helped. (Enhancement E-038.)"""),
+    code("""from src.collapse import real_only_scores
+
+start = time.time()
+real_only = real_only_scores(split, make_classifier, shares=(0.10, 0.25, 0.50, 0.75), repeats=3)
+print(f"Trained {len(real_only)} real-only models in {(time.time() - start) / 60:.1f} minutes")
+real_only.to_csv(PROJECT_ROOT / "results" / "collapse_real_only.csv", index=False)
+
+compare = real_only.groupby("share").agg(real_plots=("n_real", "first"), real_only=("accuracy", "mean"),
+                                         lowest=("accuracy", "min"), highest=("accuracy", "max"))
+compare["with made-up (gens 1-10)"] = [share_logs[sh].query("gen >= 1")["accuracy"].mean() for sh in compare.index]
+compare["made-up effect (pts)"] = (compare["with made-up (gens 1-10)"] - compare["real_only"]) * 100
+compare.index = [f"{sh:.0%} real" for sh in compare.index]
+print()
+print(compare.to_string(formatters={"real_plots": "{:,}".format, "real_only": "{:.2%}".format, "lowest": "{:.2%}".format,
+                                    "highest": "{:.2%}".format, "with made-up (gens 1-10)": "{:.2%}".format,
+                                    "made-up effect (pts)": "{:+.1f}".format}))
+print()
+print(f"All 15,000 real plots (generation 0): {log.iloc[0]['accuracy']:.2%}")"""),
+    code("""import numpy as np
+labels = list(compare.index)
+x = np.arange(len(labels))
+fig, ax = plt.subplots(figsize=(8, 3.8))
+ax.bar(x - 0.2, compare["real_only"], width=0.38, color=SPRUCE, label="Real plots only")
+ax.bar(x + 0.2, compare["with made-up (gens 1-10)"], width=0.38, color=AMBER, label="Same real plots + made-up plots")
+for i in range(len(labels)):
+    ax.text(x[i] - 0.2, compare["real_only"].iloc[i] + 0.004, f"{compare['real_only'].iloc[i]:.1%}", ha="center", fontsize=9)
+    ax.text(x[i] + 0.2, compare["with made-up (gens 1-10)"].iloc[i] + 0.004, f"{compare['with made-up (gens 1-10)'].iloc[i]:.1%}", ha="center", fontsize=9)
+ax.set_xticks(x, [f"{l}\\n({n:,} plots)" for l, n in zip(labels, compare["real_plots"])])
+ax.set_ylim(0, 1)
+ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+ax.set_ylabel("Accuracy on real held-out plots")
+ax.set_title("The same real plots, with and without made-up plots added", loc="left")
+ax.legend(frameon=False, loc="upper left", ncol=2)
+save_web_chart(fig, "collapse_harmful")
+plt.show()"""),
+    md("""### How to read it
+One row per share: how many real plots it keeps, the real-only accuracy (average, lowest and highest of three random draws), the mixed run's average over generations 1 to 10 from Step 8, and the difference. A negative "made-up effect" means adding made-up plots made the model worse. In the chart, green bars are real plots only and amber bars the same real plots with made-up ones added. The table is saved as `results/collapse_real_only.csv`, the chart as `collapse_harmful.png`.
+
+### What it means
+*Written from the real run.*
+
+### What's next and why
+The results go to the website: the collapse page and its real-data chart."""),
+
+    md("""## Step 10. Save the collapse results for the website
 
 ### What we're looking for
 `results/web/collapse.json` with every generation's accuracy, diversity and elevation histogram, the half-real run's accuracy, every real-data share's accuracy by generation, and `"sample": false`."""),
-    code("""payload = to_web(log, f"{MODEL_NAMES[winner.model]} ({winner.label()})", log_real, share_runs=share_logs)
+    code("""payload = to_web(log, f"{MODEL_NAMES[winner.model]} ({winner.label()})", log_real, share_runs=share_logs, real_only=real_only)
 path = save_web_result("collapse", payload)
 print(f"Saved {path.relative_to(PROJECT_ROOT)}: {len(payload['generations'])} generations")
 print(f"Accuracy, generation 0 -> 10: {payload['generations'][0]['real_test_accuracy']:.2%} -> "
       f"{payload['generations'][-1]['real_test_accuracy']:.2%} (made-up only), "
       f"{payload['generations'][-1]['with_real_accuracy']:.2%} (half real)")
-print("Real-data shares saved: " + ", ".join(f"{r['share']:.0%}" for r in payload["real_share_runs"]))"""),
+print("Real-data shares saved: " + ", ".join(f"{r['share']:.0%}" for r in payload["real_share_runs"]))
+print("Real-only controls saved: " + ", ".join(f"{r['share']:.0%} {r['accuracy']:.2%}" for r in payload["real_only"]))"""),
     md("""### How to read it
 The saved file's path and the two headline numbers it carries.
 

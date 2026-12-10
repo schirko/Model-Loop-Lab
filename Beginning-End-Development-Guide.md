@@ -3,6 +3,7 @@
 This guide records everything needed to rebuild Model Loop Lab from nothing, and every addition, removal or change made along the way. Claude updates it at the end of every work item.
 
 - **Part 1** lists the accounts, tools and outside services the project depends on.
+- **Status files:** `docs/Site-Milestones.md` and `docs/Enhancements-and-Bugs.md`, in the shared status format.
 - **Part 2** points to `Disaster-Recovery.md`, the complete, current rebuild and recovery runbook.
 - **Part 3** explains how the pieces fit together.
 - **Part 4** is the development log, newest entry first.
@@ -121,6 +122,77 @@ One seed (42) drives every random step, so rerunning a notebook gives the same n
 ## Part 4. Development log
 
 Newest first. Every addition, removal or change goes here.
+
+### 2026-12-10: Status files converted to the shared format
+
+**Why:** IntelliDec Desk can show this project's status files but only edits them in the shared format.
+**Moved:** `Site-Milestones.md` and `Enhancements-and-Bugs.md` from the project's main folder into `docs/` (both now in `docs/`, beside `FINDINGS.md` and `PRESENTATION_PLAN.md`). Links updated in `README.md`, `Disaster-Recovery.md` (file inventory) and this guide. `docs/Site-Milestones.md` links to `../Disaster-Recovery.md` and `PRESENTATION_PLAN.md`. No other file in the project, the build or the tests refers to them, and the build still publishes only `docs/FINDINGS.md` to the site.
+**`docs/Site-Milestones.md`:** now starts with "## Current Status" (Status: Done, updated 2026-12-10, summary: all required milestones done and live, optional extras continue) and one table: # | Milestone | Status | Target date | Done date. Old statuses mapped: "Done", "Done (baseline 77.2%)" and the like → Done; "Done early" (M5) → Done; "Planned" (M7) → Planned. Each old status note and the old "Enhancement items" column moved into brackets after the milestone name. No target dates were ever set, so that column is a dash. Done dates come from the change history: M0 2026-11-15, M1 2026-11-16, M2 2026-11-25, M3 and M4 2026-11-28, M5 2026-11-20 (published early with the overview rebuild), M6 2026-11-28 (card set to Live), M8 2026-11-30. The old "Status key" (Done, In progress, Next, Planned) was dropped for the five shared statuses; the notebook table became a short list so the file has one table; the goal and the per-milestone detail sections stay below the table. M4's item list gains E-037 (recorded as added to M4 on 2026-12-09).
+**`docs/Enhancements-and-Bugs.md`:** one "## Open" and one "## Closed" table, columns # | Type | Description | Priority, all 47 numbers kept (B-001 to B-009, and every E- number). Type from the prefix: this project uses E- for enhancements and B- for bugs, so those became Enhancement and Bug. Open: E-038 (In progress), E-018, E-019, E-034 (Open). Closed: every bug and every done enhancement. Columns the new tables don't have went into brackets at the end of each description: for bugs, found and fixed dates and how it was fixed; for enhancements, the notebook or area it belongs to, the milestone, the old status and the done date. Closed items had no priority, so it is a dash. The old "Notebooks" status table was dropped there (the same information is in Site-Milestones.md) and E-038 is now marked as notebook 04 (it had been listed under notebook 02's heading by mistake).
+**Moved here:** the change-history tables that ended both files, below.
+
+#### Former change history of Site-Milestones.md
+
+| Date | Change |
+|---|---|
+| 2026-12-09 | E-037 added to M4: a quarter real data stops the collapse. |
+| 2026-12-08 | Portfolio rule restated and enforced by a build guard (B-009). |
+| 2026-11-30 | M8 done: the presentation covers all four notebooks (34 slides, every format). All required milestones are done; only the optional M7 live demo remains. |
+| 2026-11-28 | M3 and M4 done: all four notebooks finished and published; no sample data left. Card set to Live (E-021). Left: notebook 02 to 04 slides in the deck (E-026). |
+| 2026-11-28 | Disaster recovery added (E-036): `Disaster-Recovery.md` re-creates the whole project, site and card from scratch, and is updated with every item. |
+| 2026-11-27 | M3 and M4 started: notebooks 03 and 04 written and tested on stand-in data. |
+| 2026-11-25 | M2 done: notebook 02 finished and published (E-025). Portfolio screenshot retaken (E-035). The card can say Live once notebooks 03 and 04 replace the last sample data (M3, M4) and the deck covers them. |
+| 2026-11-24 | M2: notebook 02's full run done (E-010). The loop beat the baseline by 10.1 points but levelled off at generation 3. |
+| 2026-11-20 | M2 started: the evolution loop (`src/evolve.py`) and notebook 02 Steps 1–4 (E-009). |
+| 2026-11-20 | Presentation part 1 published (13 slides, all formats) and linked from the overview; the deck now grows with each notebook instead of waiting for M8. |
+| 2026-11-20 | Overview page rebuilt to walk through the notebooks with real results only; notebooks and findings now published as web pages, so M5 is done early. |
+| 2026-11-20 | M8 plan rewritten as a full slide-by-slide presentation plan, `docs/PRESENTATION_PLAN.md`, walking through every notebook and step. |
+| 2026-11-19 | Added M8: a presentation in HTML, PowerPoint and PNG, built after all other milestones. |
+| 2026-11-16 | M1 done. Baseline 77.2% (default decision tree, 100% on training plots). Weakest: Aspen 44%, Douglas-fir 52%. |
+| 2026-11-16 | E-023 done: baseline saved for the site. Only E-024 (real run) left in M1. |
+| 2026-11-16 | E-007 done: baseline steps added to notebook 01. |
+| 2026-11-16 | Reorganized around four notebooks, one per milestone M1 to M4. Notebook 01 (data and baseline) started. |
+| 2026-11-15 | M1 started: `src/evaluate.py` done and tested. |
+| 2026-11-15 | Site live at schirko.com/scott/model-loop-lab with sample data, portfolio card added. |
+| 2026-11-15 | M0 done: first commit pushed to GitHub on `master`. |
+| 2026-11-15 | Created. Plan moved from a Streamlit app to a static HTML site published under schirko.com/scott. M0 front end built. |
+
+#### Former change history of Enhancements-and-Bugs.md
+
+| Date | Change |
+|---|---|
+| 2026-12-09 | E-038 started: do made-up plots harm the model, or add nothing? (notebook 04 Step 9). |
+| 2026-12-09 | E-037 done: a quarter real data stops the collapse; more real data is always better. Deck now 35 slides. |
+| 2026-12-09 | E-037 started: how little real data stops the collapse (notebook 04 Step 8). |
+| 2026-12-08 | B-009: portfolio `index.html` overwrite report checked; build guard and 2 tests added (suite 85). |
+| 2026-11-30 | E-026 done: the presentation tells the whole story, 34 slides (30 plus a 4-slide appendix), all formats rebuilt. Every required item is done. |
+| 2026-11-28 | E-011 to E-014 done: notebooks 03 and 04 finished and published, notes written from the real runs, no sample data left on the site. E-021: card text for Live given to Scott; new card screenshot. |
+| 2026-11-28 | E-036 done: `Disaster-Recovery.md` and the recovery rule. Notebooks 03 and 04 have been run on the PC; their notes (E-012, E-014) are next. |
+| 2026-11-27 | E-011 and E-013 written: notebooks 03 and 04, `src/race.py`, `src/collapse.py`, 16 tests (suite 76). The race uses a 50-model budget with five seeds instead of one 200-model run. |
+| 2026-11-25 | E-025 done: notebook 02 finished. Winner 637 mistakes vs 1,141; Douglas-fir +26 points; Aspen 51%; Cottonwood/willow down; training gap 22.8 → 12.7 points. E-035: portfolio screenshot retaken. **To reach Live:** E-026 (02 slides), E-011/E-012 (notebook 03), E-013/E-014 (notebook 04), then E-021. |
+| 2026-11-24 | E-010 done: notebook 02's full run. Best 87.26% (+10.1 points over the baseline), reached in generation 3 and never beaten; only 38 models trained because the loop kept repeating settings. |
+| 2026-11-20 | B-008 found and fixed: E-010's files had reverted on the PC; rewritten and verified. |
+| 2026-11-20 | E-010 code written; generation 1's real result (3 of 10 random models beat 77.2%, best 87.2%) written into Step 4. The site's loop table gains a feature-share column. |
+| 2026-11-20 | E-009 done: evolution loop code and notebook 02 Steps 1–4. Recall chart now marks amber only for cover types more than 5 points below the overall score, matching the deck. Tests now 56. |
+| 2026-11-20 | Presentation part 1 published in all formats and linked from the overview (E-027 to E-029). The deck now grows with each notebook (E-026). Tests now 44. |
+| 2026-11-20 | Overview rebuilt (E-031), notebooks and findings published as web pages (E-015, E-032), notebook 01 charts (E-033). E-015 moved forward from M5. Tests now 41. |
+| 2026-11-20 | Full presentation plan written (`docs/PRESENTATION_PLAN.md`); added E-030. |
+| 2026-11-19 | Added E-026 to E-029 for the M8 presentation. |
+| 2026-11-16 | Notebook 01 done (E-024): M1 complete. B-006 and B-007 found and fixed. |
+| 2026-11-16 | First real run of notebook 01: baseline 77.18%. B-005 found and fixed. |
+| 2026-11-16 | E-023 done. Test suite now 33 tests. |
+| 2026-11-16 | E-007 done. Test suite now 28 tests. |
+| 2026-11-16 | Reorganized around four notebooks. Enhancements are now the tasks that build each notebook and the site, grouped by notebook. Notebook 01 renamed `01_data_and_baseline.ipynb`; the baseline (E-007) goes into it instead of a separate notebook. Added E-022 to E-025. |
+| 2026-11-15 | E-008 done. Test suite now 26 tests. |
+| 2026-11-15 | Site published with sample data; portfolio card and screenshot added by the portfolio session (E-016, E-017, E-020). Added E-021. |
+| 2026-11-15 | E-006 done (first push). Publishing to the Schirko repo split out as E-020. |
+| 2026-11-15 | Created with the M0 front end. B-001 to B-004 found and fixed during the first render check. |
+
+### 2026-12-09: E-038 harmful or just useless? (code)
+
+**Why:** Step 8 showed every share of made-up data costs accuracy, but a smaller real share also means fewer real plots, so it could not say whether the made-up plots harm the model or just add nothing.
+**Added:** `real_only_scores()` in `src/collapse.py`: for each share (10%, 25%, 50%, 75%), draws that many real training plots at random, three times, trains notebook 02's winner on them alone and scores it on the real held-out plots. `to_web(real_only=...)` writes `real_only` [{share, n_real, accuracy}] to `collapse.json`. 2 tests (only real plots, the right counts, are used; the site format). Notebook 04 Step 9 compares each real-only score with the mixed run's average over generations 1–10, saves `results/collapse_real_only.csv` and draws `collapse_harmful.png`; the save step is now Step 10. Checked on stand-in data (a newline in the chart labels had to be escaped twice in the generator).
+**Left:** the run on the PC, then notes, the site, findings and the deck.
 
 ### 2026-12-09: E-037 finished
 
@@ -309,4 +381,4 @@ Newest first. Every addition, removal or change goes here.
 
 **Committed:** first push to `schirko/model-loop-lab` on the `master` branch. PyCharm's `.idea` folder was untracked (`git rm -r --cached .idea`) and is ignored from then on.
 
-**Fixed during the render check:** B-001 to B-004 (see Enhancements-and-Bugs.md).
+**Fixed during the render check:** B-001 to B-004 (see docs/Enhancements-and-Bugs.md).

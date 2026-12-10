@@ -93,3 +93,24 @@ def test_to_web_carries_real_share_runs(logs):
     assert all(len(r["accuracy"]) == len(log) for r in runs)
     assert runs[1]["accuracy"][-1] == d["generations"][-1]["with_real_accuracy"]
     assert "real_share_runs" not in col.to_web(log, "Decision tree")
+
+
+def test_real_only_scores_uses_only_real_plots(split):
+    seen = []
+    class Spy:
+        def __init__(self): self.clf = tree()
+        def fit(self, X, y):
+            seen.append(len(X)); self.clf.fit(X, y); return self
+        def predict(self, X): return self.clf.predict(X)
+    df = col.real_only_scores(split, Spy, shares=(0.1, 0.5), repeats=2)
+    n = len(split.X_train)
+    assert seen == [round(0.1 * n)] * 2 + [round(0.5 * n)] * 2
+    assert list(df["share"]) == [0.1, 0.1, 0.5, 0.5] and df["accuracy"].between(0, 1).all()
+
+
+def test_to_web_carries_real_only(logs, split):
+    log, _ = logs
+    ro = col.real_only_scores(split, tree, shares=(0.25,), repeats=2)
+    d = col.to_web(log, "Decision tree", real_only=ro)
+    assert d["real_only"] == [{"share": 0.25, "n_real": round(0.25 * len(split.X_train)),
+                               "accuracy": round(float(ro["accuracy"].mean()), 4)}]

@@ -4,7 +4,7 @@ How to get every part of Model Loop Lab back after a loss: the code, the results
 
 **Kept current by Claude.** Every work item that adds, removes or changes a file, a package, a tool or a published page updates this document in the same change. `tests/test_recovery_docs.py` fails if a project file is not listed in Section 3, or if a package in `requirements.txt` is not pinned, so the document cannot quietly fall behind.
 
-**Last reviewed:** 2026-12-08 (B-009): portfolio rule stated at the top; card handoff in the portfolio's format.
+**Last reviewed:** 2026-12-10: the two status files moved into `docs/` in the shared status format.
 
 **Portfolio rule (ADD-A-PROJECT.md, section 4): never write `scott/index.html`.** This project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png` in the Schirko repo. The portfolio project owns `scott/index.html` and `scott/styles.css` (and the shared `backbar.css` and favicons). Card changes go to Scott as text for the portfolio project. `scripts/build_site.py` writes only inside `SITE_DIR`, stops with an error if any file directly in `scott/` changed during a build, and tests check both. When committing the Schirko repo, add only this project's two paths, never `git add scott`.
 
@@ -56,8 +56,6 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `README.md` | Short introduction and links to the project documents |
 | `Disaster-Recovery.md` | This document |
 | `Beginning-End-Development-Guide.md` | How the pieces fit, and the full development log |
-| `Site-Milestones.md` | Milestones and their status |
-| `Enhancements-and-Bugs.md` | Work list: enhancements and bugs |
 | `requirements.txt` | Python packages, pinned |
 | `requirements-lock.txt` | Every package in the working `.venv`, pinned, for an exact rebuild |
 | `requirements-presentation.txt` | Extra package for the presentation formats (`python-pptx`) |
@@ -131,9 +129,11 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 |---|---|
 | `docs/FINDINGS.md` | Every finding; published as `docs/FINDINGS.html` |
 | `docs/PRESENTATION_PLAN.md` | Slide-by-slide plan for the deck |
+| `docs/Site-Milestones.md` | Milestones and their status (shared status format: Current Status block and one table) |
+| `docs/Enhancements-and-Bugs.md` | Work list: Open and Closed tables of enhancements and bugs (shared status format) |
 
 ### `results/` (committed outputs of the notebooks)
-`results/evolution_log.csv`, `results/race_log.csv`, `results/collapse_log.csv`, `results/collapse_log_half_real.csv`, `results/collapse_real_share.csv`, `results/web/{baseline,evolution,search_compare,collapse}.json`, `results/web/images/*.png`.
+`results/evolution_log.csv`, `results/race_log.csv`, `results/collapse_log.csv`, `results/collapse_log_half_real.csv`, `results/collapse_real_share.csv`, `results/collapse_real_only.csv`, `results/web/{baseline,evolution,search_compare,collapse}.json`, `results/web/images/*.png`.
 
 ---
 
@@ -235,7 +235,7 @@ cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
 | 01 | Covertype (downloads about 11 MB into `data/` the first time) | `results/web/baseline.json`, 5 charts | a few minutes |
 | 02 | `baseline.json` | `results/evolution_log.csv`, `evolution.json`, 5 charts | about 2 minutes |
 | 03 | `baseline.json`, `evolution.json` | `results/race_log.csv`, `search_compare.json`, 2 charts | about 16 minutes |
-| 04 | `baseline.json`, `evolution_log.csv` | `results/collapse_log*.csv`, `results/collapse_real_share.csv`, `collapse.json`, 5 charts | about 5 minutes |
+| 04 | `baseline.json`, `evolution_log.csv` | `results/collapse_log*.csv`, `results/collapse_real_share.csv`, `results/collapse_real_only.csv`, `collapse.json`, 6 charts | about 6 minutes |
 
 Every random step uses seed 42 (and seeds 1 to 4 in the race), so the same package versions give the same numbers. Compare with Section 11. A different scikit-learn version can shift numbers slightly; that is why the packages are pinned.
 
@@ -331,6 +331,8 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | `Site-Milestones.md` and `Enhancements-and-Bugs.md` moved into `docs/` (shared status format). |
+| 2026-12-09 | Notebook 04 also writes `results/collapse_real_only.csv` and a sixth chart (E-038). |
 | 2026-12-09 | Notebook 04 now also writes `results/collapse_real_share.csv` and a fifth chart (E-037). |
 | 2026-12-08 | Portfolio rule added at the top (B-009); card handoff rewritten in the fields ADD-A-PROJECT.md asks for. |
 | 2026-11-30 | Presentation section: the deck now reads `results/web/` when built (E-026). |

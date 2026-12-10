@@ -134,8 +134,29 @@ def collapse_loop(split: Split, make_classifier: Callable, generations: int = 10
     return pd.DataFrame(rows)
 
 
+def real_only_scores(split: Split, make_classifier: Callable, shares=(0.10, 0.25, 0.50, 0.75),
+                     repeats: int = 3, seed: int = SEED) -> pd.DataFrame:
+    """The control for the real-data-share runs: train on ONLY the real plots a
+    share would keep (for 25%, 3,750 of the 15,000), with no made-up plots, and
+    score on the real held-out plots. Each share is drawn `repeats` times, at
+    random as collapse_loop() draws them. One row per draw: share, n_real,
+    repeat, accuracy."""
+    Xr, yr = split.X_train.reset_index(drop=True), split.y_train.reset_index(drop=True)
+    rng = np.random.default_rng(seed)
+    truth = split.y_test.to_numpy()
+    rows = []
+    for share in shares:
+        n_real = int(round(share * len(Xr)))
+        for rep in range(repeats):
+            take = rng.choice(len(Xr), size=n_real, replace=False)
+            pred = make_classifier().fit(Xr.iloc[take], yr.iloc[take]).predict(split.X_test)
+            rows.append({"share": float(share), "n_real": n_real, "repeat": rep,
+                         "accuracy": float((pred == truth).mean())})
+    return pd.DataFrame(rows)
+
+
 def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | None = None,
-           share_runs: dict | None = None) -> dict:
+           share_runs: dict | None = None, real_only: pd.DataFrame | None = None) -> dict:
     """collapse.json for the site. `share_runs` maps a real-data share (such
     as 0.1) to that run's log; each becomes one line on the site's
     "How little real data is enough?" chart."""
@@ -154,4 +175,8 @@ def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | Non
         out["real_share_runs"] = [
             {"share": float(share), "accuracy": [round(float(a), 4) for a in run.sort_values("gen")["accuracy"]]}
             for share, run in sorted(share_runs.items())]
+    if real_only is not None and len(real_only):
+        out["real_only"] = [
+            {"share": float(share), "n_real": int(g["n_real"].iloc[0]), "accuracy": round(float(g["accuracy"].mean()), 4)}
+            for share, g in real_only.groupby("share")]
     return out

@@ -54,6 +54,7 @@ All required items done. One optional idea:
 
 | ID | Enhancement | Priority | Status |
 |---|---|---|---|
+| E-038 | Harmful or just useless? Notebook 04 Step 9 trains the winner on only the real plots each share keeps (10%, 25%, 50%, 75%; three random draws each) and compares with the mixed runs; `real_only_scores()` and `real_only` in `collapse.json`, 2 tests; `results/collapse_real_only.csv`, `collapse_harmful.png`. **Left:** the run on the PC, then the notes, site, findings and deck | P2 | In progress |
 | E-034 | Optional loop variant: when a generation trains no new models, change two settings instead of one (or add fresh random models) so the loop keeps exploring; compare with the plain loop in notebook 03 | P3 | Open |
 
 ### Notebook 03: Search race
@@ -116,6 +117,7 @@ All done.
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | E-038 started: do made-up plots harm the model, or add nothing? (notebook 04 Step 9). |
 | 2026-12-09 | E-037 done: a quarter real data stops the collapse; more real data is always better. Deck now 35 slides. |
 | 2026-12-09 | E-037 started: how little real data stops the collapse (notebook 04 Step 8). |
 | 2026-12-08 | B-009: portfolio `index.html` overwrite report checked; build guard and 2 tests added (suite 85). |
