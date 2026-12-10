@@ -122,6 +122,17 @@ One seed (42) drives every random step, so rerunning a notebook gives the same n
 
 Newest first. Every addition, removal or change goes here.
 
+### 2026-12-08: B-009 portfolio rule, build guard
+
+**Report:** the portfolio project said this build wrote `B:\Development\Python\Schirko\scott\index.html` and overwrote its edits twice, citing ADD-A-PROJECT.md, section 4.
+**Checked:** `scripts/build_site.py` writes only inside `SITE_DIR` (`scott\model-loop-lab`): it clears and copies that folder, overlays results, and writes notebook and findings pages under it. No step writes `index.html` outside it, and no script in the project names the portfolio's page. On the PC, `scott\model-loop-lab\index.html` is the 2026-11-28 version (the build has not run since), while `scott\index.html` was changed on 2026-12-08. So nothing was removed: there was no such step.
+**Added anyway:** `portfolio_fingerprint()` in `scripts/build_site.py`; `build()` hashes every file directly in `scott/` before and after building and stops with "STOP: the build changed portfolio files it does not own" if any differ (the old body is now `_build()`). Tests `test_build_stops_if_portfolio_files_change` and `test_no_project_code_names_the_portfolio_page`.
+**Rule, recorded at the top of Disaster-Recovery.md:** never write `scott/index.html`; this project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png`; card changes go to Scott as text. Commit the Schirko repo with only those two paths, never `git add scott`, which would also commit whatever state `scott/index.html` is in.
+
+### 2026-11-30: E-026 presentation finished
+
+**Changed:** `presentation/build_deck.js`: slide 13 ("Still to come") replaced by slides 13 to 30 (notebook 02: opener, the loop, the five settings, generation 1, twenty generations, the winner, did it fix the weaknesses; notebook 03: opener, rules, the race, what the race shows; notebook 04: opener, the copy loop, accuracy, the hidden damage, which trees vanish; the verdict; what's next) and a 4-slide appendix (data and method, honesty checks, limits, links). Line charts (generations, race, collapse accuracy) and bar charts (recall comparisons) are native PowerPoint charts; the generation-1, winning-settings, race-finals and elevation dot charts are the notebooks' own PNGs. Slides read `results/web/evolution.json`, `search_compare.json`, `collapse.json` and `baseline.json` at build time. The title slide, the "four notebooks" slide and their notes no longer say "part 1". PowerPoint's per-series dash styles are not supported by pptxgenjs, so baselines are a gray or amber line named in the legend. `presentation/make_formats.py` rebuilt every format: 34 slides; PDF 600 KB, PowerPoint 444 KB, web page 7.1 MB, slide images 5.0 MB. `site/index.html`: presentation section says 34 slides with the new sizes. `docs/PRESENTATION_PLAN.md`: marked built, with the six places the results changed the plan.
+
 ### 2026-11-28: E-011 to E-014 finished, E-021 card set to Live
 
 **Real results, notebook 03 (15.7 minutes on Scott's PC, 738 models logged):** final best per run, seeds 1, 2, 3, 4, 42: random guessing 86.52, 84.78, 85.28, 86.32, 87.20%; evolution loop 86.94, 87.20, 87.22, 87.10, 87.26% (seed 42 stopped at 38 models, reproducing notebook 02); Optuna 87.04, 87.20, 86.56, 86.44, 87.22%. Middle-run best after 10/20/30/50 models: random 84.28/86.32/86.32/86.32, loop 84.28/85.86/86.40/87.20, Optuna 84.52/84.88/86.08/87.04. Only the loop's seed-42 run reached 87.26% (model 22).

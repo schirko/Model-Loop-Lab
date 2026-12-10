@@ -119,3 +119,29 @@ def test_publish_docs_renders_findings(tmp_path):
     page = (site / "docs" / "FINDINGS.html").read_text(encoding="utf-8")
     assert build_site.missing_markers(page) == []
     assert "<table>" in page and "<title>Findings - Model Loop Lab</title>" in page
+
+
+def test_build_stops_if_portfolio_files_change(tmp_path, monkeypatch):
+    """The guard: if anything during a build changed scott/index.html, the build stops with an error."""
+    scott = tmp_path / "scott"
+    scott.mkdir()
+    (scott / "index.html").write_text("PORTFOLIO PAGE", encoding="utf-8")
+
+    def bad_build(site_dir):
+        site_dir.mkdir()
+        (site_dir.parent / "index.html").write_text("OVERWRITTEN", encoding="utf-8")
+        return []
+    monkeypatch.setattr(build_site, "_build", bad_build)
+    with pytest.raises(SystemExit, match="index.html"):
+        build_site.build(scott / "model-loop-lab")
+
+
+def test_no_project_code_names_the_portfolio_page():
+    """No script in this project refers to the portfolio's index.html or styles.css by path."""
+    root = Path(build_site.ROOT)
+    files = list((root / "scripts").glob("*.py")) + list((root / "scripts").glob("*.js")) + \
+        list((root / "presentation").glob("*.py")) + list((root / "presentation").glob("*.js"))
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        for bad in ("scott/index.html", "scott\\index.html", "scott/styles.css", "scott\\styles.css"):
+            assert bad not in text, f"{f.name} mentions {bad}"

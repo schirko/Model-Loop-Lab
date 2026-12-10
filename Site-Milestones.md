@@ -47,7 +47,7 @@ The four notebooks are the heart of the project. Each milestone from M1 to M4 de
 | M5 | Notebooks published as site pages | Done early: every run notebook is published by the build (E-015) | E-015 |
 | M6 | Publish and add the portfolio card | Done: live with real results, card Live | E-016, E-017, E-020, E-021 |
 | M7 | Live "run more generations" demo on the VPS (optional) | Planned | E-018 |
-| M8 | Presentation, growing with each notebook | In progress: part 1 (notebook 01) published | E-026 to E-029 |
+| M8 | Presentation | Done: 34 slides (30 plus appendix), every format | E-026 to E-030 |
 
 ### M0. Project setup and front end
 
@@ -145,6 +145,8 @@ A "The story, as a presentation" section on the project's overview page shows th
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Portfolio rule restated and enforced by a build guard (B-009). |
+| 2026-11-30 | M8 done: the presentation covers all four notebooks (34 slides, every format). All required milestones are done; only the optional M7 live demo remains. |
 | 2026-11-28 | M3 and M4 done: all four notebooks finished and published; no sample data left. Card set to Live (E-021). Left: notebook 02 to 04 slides in the deck (E-026). |
 | 2026-11-28 | Disaster recovery added (E-036): `Disaster-Recovery.md` re-creates the whole project, site and card from scratch, and is updated with every item. |
 | 2026-11-27 | M3 and M4 started: notebooks 03 and 04 written and tested on stand-in data. |

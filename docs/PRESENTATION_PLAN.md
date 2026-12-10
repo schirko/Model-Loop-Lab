@@ -4,7 +4,14 @@ A story deck that walks through the whole project, one notebook at a time and on
 
 **Length:** 30 slides, about 20 minutes, plus a 4-slide appendix for questions. A 12-minute version uses only the slides marked **[core]**.
 
-**Built in parts.** Part 1 (the opening and notebook 01, 13 slides including a "what's next" slide) is published now. Each notebook's slides are added when it is finished, so the deck always holds real results only.
+**Built in full (2026-11-30, E-026):** 30 slides plus the 4-slide appendix, 34 in all, published in every format. Slides 13 to 30 were written from the finished notebooks, and the deck reads notebooks 02 to 04's saved results (`results/web/*.json` and chart PNGs) when it is built, so its numbers cannot drift from them. Where the results changed the plan:
+
+- **Slide 21:** the race budget is 50 models with five runs per method, not one run of 200 (notebook 02 showed one run is mostly luck).
+- **Slide 23:** shows each run's final score (the spread), since the honest finding is reliability, not a single winner.
+- **Slide 25:** each generation makes 15,000 plots, not 20,000, and a half-real-data run is added.
+- **Slide 27:** "Variety disappears first" became "The damage was hidden": the made-up data kept its variety; what was lost is how features go together.
+- **Slide 29:** the verdict table gains a third row, the half-real-data loop.
+- **Slide 30:** the next steps are how little real data is enough, scoring rare cover types, and a live demo (the satellite idea dropped).
 
 **Formats:** one self-contained HTML page, PowerPoint with speaker notes, PDF, a zip of every slide as a PNG, and `cover.png` for the thumbnail. All live in `scott/model-loop-lab/presentation/` and are linked from a "The story, as a presentation" section on the project's overview page.
 

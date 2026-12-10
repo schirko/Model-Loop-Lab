@@ -4,7 +4,9 @@ How to get every part of Model Loop Lab back after a loss: the code, the results
 
 **Kept current by Claude.** Every work item that adds, removes or changes a file, a package, a tool or a published page updates this document in the same change. `tests/test_recovery_docs.py` fails if a project file is not listed in Section 3, or if a package in `requirements.txt` is not pinned, so the document cannot quietly fall behind.
 
-**Last reviewed:** 2026-11-28 (E-012, E-014, E-021): all four notebooks finished, no sample data left on the site.
+**Last reviewed:** 2026-12-08 (B-009): portfolio rule stated at the top; card handoff in the portfolio's format.
+
+**Portfolio rule (ADD-A-PROJECT.md, section 4): never write `scott/index.html`.** This project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png` in the Schirko repo. The portfolio project owns `scott/index.html` and `scott/styles.css` (and the shared `backbar.css` and favicons). Card changes go to Scott as text for the portfolio project. `scripts/build_site.py` writes only inside `SITE_DIR`, stops with an error if any file directly in `scott/` changed during a build, and tests check both. When committing the Schirko repo, add only this project's two paths, never `git add scott`.
 
 **Outside this document, by Scott's decision:** the OVHcloud VPS, Coolify, Neon and GitHub accounts themselves. This document assumes they exist and work; it covers what Model Loop Lab puts into them and needs from them.
 
@@ -270,7 +272,7 @@ cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
 .venv\Scripts\python -m pip install -r requirements-presentation.txt; .venv\Scripts\python presentation\make_formats.py
 ```
 
-`npm ci` installs the exact Node packages in `presentation/package-lock.json` (pptxgenjs 4.0.1 and jszip 3.10.1 for the deck). `build_deck.js` writes `presentation/out/model-loop-lab-story.pptx`; `theme.js` writes the deck's colors into it. `make_formats.py` turns that one file into every published format in `site/presentation/` and records slide count and sizes in `deck.json`, which a test checks against the overview page. Fonts are Cambria and Calibri, which come with Windows and Office.
+`npm ci` installs the exact Node packages in `presentation/package-lock.json` (pptxgenjs 4.0.1 and jszip 3.10.1 for the deck). `build_deck.js` writes `presentation/out/model-loop-lab-story.pptx` (34 slides); it reads `results/web/*.json` and the notebooks' chart PNGs in `results/web/images/` for slides 16 to 28, so the results must be present (they are committed). `theme.js` writes the deck's colors into it. `make_formats.py` turns that one file into every published format in `site/presentation/` and records slide count and sizes in `deck.json`, which a test checks against the overview page. Fonts are Cambria and Calibri, which come with Windows and Office.
 
 ---
 
@@ -295,13 +297,15 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 
 | Field | Value |
 |---|---|
-| Title | Model Loop Lab |
-| Status | Live |
-| Link | https://schirko.com/scott/model-loop-lab/ ("Open the project") |
-| Code | https://github.com/schirko/model-loop-lab ("View code on GitHub") |
-| Screenshot | `images/screenshots/model-loop-lab.png` |
-| Text | Can AI build better AI? A program builds models on Colorado forest data, keeps the best and improves them, lifting accuracy from 77% to 87%, and proves the most reliable way to search in a fair race against Optuna and random guessing. A second loop trains each generation only on data the last one made up: accuracy slides to 64%, the rarest trees vanish first, and keeping real data stops it. |
-| Tags | Python, scikit-learn, Optuna, Evolutionary search, Experiment design |
+| Project name | Model Loop Lab |
+| Section | Data Science Projects |
+| Status | Live · ongoing enhancements |
+| Location text | schirko.com/scott/model-loop-lab |
+| Project URL | `model-loop-lab/` |
+| Code URL | https://github.com/schirko/model-loop-lab |
+| Screenshot | `model-loop-lab.png` (in `scott/images/screenshots/`) |
+| Description | Can AI build better AI? A program builds models on Colorado forest data, keeps the best and improves them, lifting accuracy from 77% to 87%, and proves the most reliable way to search in a fair race against Optuna and random guessing. A second loop trains each generation only on data the last one made up: accuracy slides to 64%, the rarest trees vanish first, and keeping real data stops it. |
+| Tools | Python, scikit-learn, Optuna, Experiment design |
 
 ---
 
@@ -327,5 +331,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Portfolio rule added at the top (B-009); card handoff rewritten in the fields ADD-A-PROJECT.md asks for. |
+| 2026-11-30 | Presentation section: the deck now reads `results/web/` when built (E-026). |
 | 2026-11-28 | Card text and status updated to Live (E-021); notebooks 03 and 04 finished. |
 | 2026-11-28 | Created (E-036). Packages pinned (`requirements.txt`, `requirements-lock.txt`, `requirements-presentation.txt`, `presentation/package.json`); the deck's theme step moved into the project (`presentation/theme.js`) so the presentation no longer depends on files outside it; recovery check test added. |

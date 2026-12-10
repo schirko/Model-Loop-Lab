@@ -32,6 +32,7 @@ None.
 
 | ID | Bug | Found | Fixed | How it was fixed |
 |---|---|---|---|---|
+| B-009 | Portfolio project reported that this project's build overwrote `scott/index.html` twice | 2026-12-08 | 2026-12-08 | Checked: `scripts/build_site.py` has no step that writes `scott/index.html` (it writes only inside `SITE_DIR`), and its copy in the portfolio folder was last built on 2026-11-28, while `scott/index.html` changed on 2026-12-08, so this build was not the cause this time. Added a guard anyway: the build fingerprints every file directly in `scott/` and stops with an error if any changed; two new tests (the guard fires; no script names the portfolio page). Rule restated at the top of Disaster-Recovery.md |
 | B-008 | E-010's files on the PC (notebook 02, its generator, the loop page and two docs) were back at their E-009 versions a minute after being written, so the run used the old notebook (Steps 1–4 only) and that was committed | 2026-11-20 | 2026-11-20 | Files rewritten and their sizes checked on the PC. Same pattern as B-007: something restored the older copies (an editor saving open files, or a git restore). Claude now checks the PC's sizes after every write |
 | B-006 | Commands typed as `python` ran the Life Expectancy project's environment, not this one: packages went to the wrong place and `jupyter` could not find a kernel | 2026-11-16 | 2026-11-16 | Every command now calls `.venv\Scripts\python` directly; the guide says so |
 | B-007 | Some of Claude's file updates were undone on the PC (PyCharm saved its older open copies over them) | 2026-11-16 | 2026-11-16 | Files rewritten and sizes checked; when PyCharm reports a file changed on disk, choose Load File System Changes |
@@ -70,8 +71,6 @@ All done.
 | ID | Enhancement | Milestone | Priority | Status |
 |---|---|---|---|---|
 | E-018 | Live "run more generations" demo on the VPS | M7 | P3 | Open |
-| E-026 | Presentation: add each notebook's slides (plan slides 13 to 30) to `presentation/build_deck.js` when it is finished, then rerun `make_formats.py` | M2–M4 | P2 | Open |
-| E-030 | Every notebook saves its charts as PNG files for the site and the deck (done for notebook 01; repeat for 02 to 04) | M2–M4 | P2 | Open |
 | E-019 | Host the Plotly script and fonts locally instead of from cdnjs and Google Fonts | — | P3 | Open |
 
 ## Enhancements: done
@@ -86,6 +85,8 @@ All done.
 | E-006 | First commit and push of the project repo (`master` branch, `.idea` untracked) | Project | 2026-11-15 |
 | E-016 | Portfolio screenshot `model-loop-lab.png` (made by the portfolio session) | Site | 2026-11-15 |
 | E-017 | Portfolio card added, status "In progress" (made by the portfolio session) | Site | 2026-11-15 |
+| E-026 | Presentation finished: slides 13–30 (notebooks 02 to 04, the verdict, what's next) and a 4-slide appendix, 34 slides with speaker notes; native charts read `results/web/*.json`, dot charts use the notebooks' PNGs; PDF, PowerPoint, web page and slide images rebuilt; overview updated | Presentation | 2026-11-30 |
+| E-030 | Every notebook saves its charts as PNG files for the site and the deck (notebooks 01 to 04: 16 charts) | Site | 2026-11-30 |
 | E-021 | Portfolio card text and status changed to Live (text in Disaster-Recovery.md, Section 10, passed to the portfolio project by Scott); card screenshot retaken with the finished overview | Site | 2026-11-28 |
 | E-014 | Notebook 04 notes from the real run (Steps 2–7 and summary); Where loops break notes rewritten: the data did not narrow, what was lost is how features go together; overview, Notebooks page, FINDINGS 15–17 | Notebook 04 | 2026-11-28 |
 | E-013 | `src/collapse.py` (Gaussian mixture generator, made-up-only and half-real runs), 8 tests; notebook 04 Steps 1–8 with four charts and `collapse.json` | Notebook 04 | 2026-11-28 |
@@ -114,6 +115,8 @@ All done.
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | B-009: portfolio `index.html` overwrite report checked; build guard and 2 tests added (suite 85). |
+| 2026-11-30 | E-026 done: the presentation tells the whole story, 34 slides (30 plus a 4-slide appendix), all formats rebuilt. Every required item is done. |
 | 2026-11-28 | E-011 to E-014 done: notebooks 03 and 04 finished and published, notes written from the real runs, no sample data left on the site. E-021: card text for Live given to Scott; new card screenshot. |
 | 2026-11-28 | E-036 done: `Disaster-Recovery.md` and the recovery rule. Notebooks 03 and 04 have been run on the PC; their notes (E-012, E-014) are next. |
 | 2026-11-27 | E-011 and E-013 written: notebooks 03 and 04, `src/race.py`, `src/collapse.py`, 16 tests (suite 76). The race uses a 50-model budget with five seeds instead of one 200-model run. |

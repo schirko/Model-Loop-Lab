@@ -10,7 +10,9 @@ Steps, in order:
 5. Check every page carries the back bar, favicon and noindex tag.
 
 It writes only inside SITE_DIR and never touches the portfolio's own
-index.html or styles.css.
+index.html or styles.css (portfolio rule, ADD-A-PROJECT.md section 4). As a
+guard, it fingerprints every file directly in the portfolio folder (scott/)
+before building and stops with an error if any of them changed afterwards.
 
 Run from the project root:
     .venv\\Scripts\\python scripts/build_site.py
@@ -174,10 +176,29 @@ def publish_docs(site_dir: Path, docs: Path = DOCS) -> list[str]:
     return published
 
 
+def portfolio_fingerprint(portfolio: Path) -> dict[str, str]:
+    """Hash every file directly in the portfolio folder (index.html, styles.css,
+    backbar.css, favicons). This project owns none of them."""
+    import hashlib
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+            for f in sorted(portfolio.iterdir()) if f.is_file()}
+
+
 def build(site_dir: Path) -> list[str]:
     """Copy the site, overlay real results, publish notebooks and docs,
     and return any page problems."""
     check_target(site_dir)
+    before = portfolio_fingerprint(site_dir.parent)
+    problems = _build(site_dir)
+    after = portfolio_fingerprint(site_dir.parent)
+    changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+    if changed:
+        raise SystemExit(f"STOP: the build changed portfolio files it does not own: {changed}. "
+                         "This project may write only inside scott/model-loop-lab/.")
+    return problems
+
+
+def _build(site_dir: Path) -> list[str]:
     if site_dir.exists():
         shutil.rmtree(site_dir)
     shutil.copytree(SITE_SRC, site_dir)
