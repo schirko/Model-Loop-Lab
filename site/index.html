@@ -91,6 +91,7 @@
       <li><strong>Random guessing gets lucky early; the loop keeps climbing.</strong> At 20 models random guessing's middle run led (86.32% against the loop's 85.86%), then never improved; the loop passed it by 30 models. No run of any method beat notebook 02's 87.26%. <span class="mll-src">Notebook 03, Steps 5 and 6</span></li>
       <li><strong>Learning only from made-up data breaks the model.</strong> The first generation trained on made-up plots fell from 87.26% to 71.62% on real plots; ten generations in, 64.36%, below the plain tree. Keeping half real data held it between 81.0% and 82.2% throughout. <span class="mll-src">Notebook 04, Steps 3 to 5</span></li>
       <li><strong>The damage was invisible to a simple check.</strong> The made-up data kept 99% to 100% of the real data's spread, feature by feature, every generation. What was lost is how features go together for each cover type, which only accuracy on real plots revealed. <span class="mll-src">Notebook 04, Step 6</span></li>
+      <li><strong>A quarter real data stops the slide, but more is always better.</strong> Keeping 25%, 50% or 75% real plots in every generation held accuracy flat after the first copy (at 77.4%, 81.0% and 84.7%); 10% real still slid, to 72.3%. Each share cost accuracy in proportion to how much was made up. <span class="mll-src">Notebook 04, Step 8</span></li>
       <li><strong>The rarest cover types faded first.</strong> After ten generations of made-up data, Cottonwood/willow went from 47.8% found to 8.7% (11 of 23 plots to 2), Aspen from 51% to 26%, Douglas-fir from 79% to 44%. <span class="mll-src">Notebook 04, Step 7</span></li>
     </ul>
 
@@ -143,6 +144,10 @@
         <img src="/scott/model-loop-lab/images/collapse_recall.png" alt="Dot chart of each cover type's share found at generation 0 and after ten generations. Every type falls with made-up data only, most of all Cottonwood/willow (48% to 9%), Douglas-fir and Aspen; half real data keeps most types near their starting level." onerror="this.closest('figure').hidden=true">
         <figcaption>Which cover types fade after ten generations of made-up data (amber) against the start (gray) and half real data (green diamond). The rare types fall furthest.</figcaption>
       </figure>
+      <figure class="mll-figure">
+        <img src="/scott/model-loop-lab/images/collapse_real_share.png" alt="Line chart over ten generations for five shares of real data kept in every generation. With none, accuracy slides to 64.4%; with 10% it slides to 72.3%; with 25%, 50% and 75% it holds flat at about 77%, 81% and 85%." onerror="this.closest('figure').hidden=true">
+        <figcaption>How little real data is enough? Amber keeps none; darker greens keep more. From a quarter real data the slide stops, but each line sits lower the more of its data is made up.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -151,16 +156,16 @@
     <div class="mll-deck">
       <a class="mll-deck-thumb" href="/scott/model-loop-lab/presentation/model-loop-lab-story.html" target="_blank" rel="noopener">
         <img src="/scott/model-loop-lab/presentation/cover.png" alt="Cover slide: Can AI build better AI?">
-        <span>34 slides</span>
+        <span>35 slides</span>
       </a>
       <div>
-        <p class="mll-note mll-deck-text">The whole project as a 34-slide story with full speaker notes, about 20 minutes: the question, then every notebook step by step, from the 77.2% baseline to the loop's 87.3%, the search race, and the collapse to 64.4%, ending with the verdict. A four-slide appendix covers method, honesty checks, limits and links.</p>
+        <p class="mll-note mll-deck-text">The whole project as a 35-slide story with full speaker notes, about 20 minutes: the question, then every notebook step by step, from the 77.2% baseline to the loop's 87.3%, the search race, the collapse to 64.4%, and how little real data stops it, ending with the verdict. A four-slide appendix covers method, honesty checks, limits and links.</p>
         <a class="mll-btn mll-btn-primary" href="/scott/model-loop-lab/presentation/model-loop-lab-story.html" target="_blank" rel="noopener">View the presentation</a>
         <div class="mll-dls">
-          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.pdf" download><span class="mll-ext">PDF</span><span><b>PDF</b><small>For reading or printing · 600 KB</small></span></a>
-          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.pptx" download><span class="mll-ext">PPTX</span><span><b>PowerPoint</b><small>Editable, with speaker notes · 444 KB</small></span></a>
-          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.html" download><span class="mll-ext">HTML</span><span><b>Web page</b><small>One file, works offline · 7.1 MB</small></span></a>
-          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story-slides.zip" download><span class="mll-ext">ZIP</span><span><b>Slide images</b><small>Every slide as a PNG, zipped · 5.0 MB</small></span></a>
+          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.pdf" download><span class="mll-ext">PDF</span><span><b>PDF</b><small>For reading or printing · 655 KB</small></span></a>
+          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.pptx" download><span class="mll-ext">PPTX</span><span><b>PowerPoint</b><small>Editable, with speaker notes · 455 KB</small></span></a>
+          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story.html" download><span class="mll-ext">HTML</span><span><b>Web page</b><small>One file, works offline · 7.3 MB</small></span></a>
+          <a class="mll-dl" href="/scott/model-loop-lab/presentation/model-loop-lab-story-slides.zip" download><span class="mll-ext">ZIP</span><span><b>Slide images</b><small>Every slide as a PNG, zipped · 5.2 MB</small></span></a>
         </div>
       </div>
     </div>
@@ -231,7 +236,7 @@
       <li>
         <a class="mll-card" href="/scott/model-loop-lab/notebooks/04_model_collapse.html">
           <span class="mll-card-title">Model collapse: what happens when models learn only from other models?</span>
-          <span class="mll-card-text">Ten generations of learning from made-up data: 87.3% falls to 64.4%, the rare cover types fade first, and a simple check of the data sees nothing wrong. Half real data holds it near 81%. Eight steps.</span>
+          <span class="mll-card-text">Ten generations of learning from made-up data: 87.3% falls to 64.4%, the rare cover types fade first, and a simple check of the data sees nothing wrong. A quarter real data stops the slide; more is always better. Nine steps.</span>
           <span class="mll-card-status is-done">Read it</span>
         </a>
       </li>

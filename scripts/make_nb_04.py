@@ -16,7 +16,7 @@ code = nbf.v4.new_code_cell
 cells = [
     md("""# 04. Model collapse: where loops break
 
-**Notebook:** 04 of 4 · **Milestone:** M4 · **Code:** `src/collapse.py` · **Enhancements:** E-013 (Steps 1–8), E-014 (notes)
+**Notebook:** 04 of 4 · **Milestone:** M4 · **Code:** `src/collapse.py` · **Enhancements:** E-013 (Steps 1–7 and 9), E-014 (notes), E-037 (Step 8)
 
 Notebooks 02 and 03 asked whether a loop can make models **better**. This notebook asks the opposite question: what happens when models learn only from data that **other models made up**?
 
@@ -30,9 +30,9 @@ The experiment, on the same forest plots:
 | 1 | 15,000 plots **made up** by a generator that learned from generation 0's plots | The same real held-out plots |
 | 2 to 10 | 15,000 plots made up by a generator that learned from the **previous generation's made-up plots** | The same real held-out plots |
 
-The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage.
+The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage, and Step 8 tries other shares of real data, to find how little is enough.
 
-**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on Scott's PC."""),
+**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on Scott's PC before Step 8 was added; Step 8 adds three more runs of about a minute each."""),
 
     md("""## Step 1. Setup
 
@@ -277,18 +277,67 @@ Cover types are listed from most to fewest held-out plots (the count is in brack
 * **Half real data protected most types** (Lodgepole 86.5%, Ponderosa 87.7%, Cottonwood/willow 43.5%), but Douglas-fir (51.7%) and Aspen (34.1%) stayed well down: rare types suffer even when the made-up data is only half.
 
 ### What's next and why
-The results go to the website, replacing the sample data on the Where loops break page."""),
+Half real data stopped the slide but still cost 5 to 6 points. The obvious question for anyone building AI on mixed data: how little real data is enough? Step 8 tries other shares."""),
 
-    md("""## Step 8. Save the collapse results for the website
+    md("""## Step 8. How little real data is enough?
 
 ### What we're looking for
-`results/web/collapse.json` with every generation's accuracy, diversity and elevation histogram, the half-real run's accuracy, and `"sample": false`."""),
-    code("""payload = to_web(log, f"{MODEL_NAMES[winner.model]} ({winner.label()})", log_real)
+The same ten-generation loop with 10%, 25% and 75% of every generation's plots real, beside the 0% and 50% runs from Steps 3 and 4. Two questions: is there a share below which the slide comes back, and does more real data than half keep paying? (Enhancement E-037, added after the project was finished.)"""),
+    code("""start = time.time()
+share_logs = {0.0: log, 0.5: log_real}
+for share in (0.10, 0.25, 0.75):
+    print(f"--- {share:.0%} real ---")
+    share_logs[share] = collapse_loop(split, make_classifier, generations=10, keep_real=share, on_generation=report)
+share_logs = dict(sorted(share_logs.items()))
+
+table = pd.DataFrame({f"{share:.0%} real": run.set_index("gen")["accuracy"] for share, run in share_logs.items()})
+table.loc[:, :].to_csv(PROJECT_ROOT / "results" / "collapse_real_share.csv")
+print()
+print("Accuracy on real held-out plots")
+print(table.loc[[0, 1, 2, 5, 10]].to_string(float_format="{:.2%}".format))
+print()
+for share, run in share_logs.items():
+    acc = run.set_index("gen")["accuracy"]
+    print(f"{share:>4.0%} real: generation 10 {acc[10]:.2%}, change from generation 1 to 10: {(acc[10] - acc[1]) * 100:+.1f} pts")"""),
+    code("""shades = {0.0: AMBER, 0.10: "#a8cbb6", 0.25: "#6fa58a", 0.5: SPRUCE, 0.75: "#173f2c"}
+fig, ax = plt.subplots(figsize=(8, 4.2))
+for share, run in share_logs.items():
+    ax.plot(run["gen"], run["accuracy"], marker="o", markersize=4, linewidth=2.4 if share in (0.0, 0.5) else 1.8,
+            color=shades[share], label=f"{share:.0%} real" + (" (Step 3)" if share == 0 else " (Step 4)" if share == 0.5 else ""))
+ax.hlines(baseline["score"], 0, 10, color=GRAY, linestyle="--", linewidth=1.5)
+ax.text(10, baseline["score"], f" baseline {baseline['score']:.1%}", color=GRAY, va="center", fontsize=10)
+ax.set_xticks(range(11))
+ax.set_xlim(-0.3, 11.6)
+ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+ax.set_xlabel("Generation (0 = trained on real plots)")
+ax.set_ylabel("Accuracy on real held-out plots")
+ax.set_title("How much real data each generation keeps, and what it saves", loc="left")
+ax.legend(frameon=False, loc="lower left", ncol=2, fontsize=9)
+save_web_chart(fig, "collapse_real_share")
+plt.show()"""),
+    md("""### How to read it
+One row per generation shown and one column per share of real plots; below, each run's generation-10 accuracy and how much it changed after the first copy. In the chart, amber is made-up data only, and greens get darker as the share of real plots grows; the dashed gray line is the 77.2% plain tree. The table is saved as `results/collapse_real_share.csv`, the chart as `collapse_real_share.png`.
+
+### What it means
+* **A quarter real data was enough to stop the slide.** After the first copy, accuracy kept falling by 7.3 points with no real data and by 3.0 points with 10%, but held flat with 25% (77.76% to 77.44%), 50% (81.82% to 81.04%) and 75% (84.70% to 84.74%).
+* **But every share pays a price up front, set by how much is made up.** At generation 10, against 87.26% on real data alone: 75% real cost 2.5 points, 50% cost 6.2, 25% cost 9.8 and 10% cost 15.0. More real data was better all the way up; there is no point where adding more stopped helping.
+* **A quarter real data only matches the plain tree.** 77.44% is about the 77.2% a plain decision tree gets from real plots: with three made-up plots for every real one, the best model the loop found loses its whole advantage.
+* **What this run cannot say.** Each share also means fewer real plots (25% is 3,750 of them). Whether the made-up plots do harm, or simply add nothing, would need one more comparison: the same model trained on the real plots alone.
+
+### What's next and why
+The results go to the website: the collapse page and its new real-data chart."""),
+
+    md("""## Step 9. Save the collapse results for the website
+
+### What we're looking for
+`results/web/collapse.json` with every generation's accuracy, diversity and elevation histogram, the half-real run's accuracy, every real-data share's accuracy by generation, and `"sample": false`."""),
+    code("""payload = to_web(log, f"{MODEL_NAMES[winner.model]} ({winner.label()})", log_real, share_runs=share_logs)
 path = save_web_result("collapse", payload)
 print(f"Saved {path.relative_to(PROJECT_ROOT)}: {len(payload['generations'])} generations")
 print(f"Accuracy, generation 0 -> 10: {payload['generations'][0]['real_test_accuracy']:.2%} -> "
       f"{payload['generations'][-1]['real_test_accuracy']:.2%} (made-up only), "
-      f"{payload['generations'][-1]['with_real_accuracy']:.2%} (half real)")"""),
+      f"{payload['generations'][-1]['with_real_accuracy']:.2%} (half real)")
+print("Real-data shares saved: " + ", ".join(f"{r['share']:.0%}" for r in payload["real_share_runs"]))"""),
     md("""### How to read it
 The saved file's path and the two headline numbers it carries.
 
@@ -307,8 +356,9 @@ Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should li
 | Does keeping real data help? | Yes. Half real data held accuracy at about 81% to 82% for all ten generations (Steps 4 and 5) |
 | Did the data get narrower? | No. Each feature kept its spread; what was lost is how features go together (Step 6) |
 | Who loses most? | The rarest cover types: Cottonwood/willow 47.8% to 8.7%, Aspen 51% to 26% (Step 7) |
+| How little real data is enough? | About a quarter stops the slide (flat at about 77%), but every share costs accuracy in proportion to how much is made up: 10% real ends at 72.3%, 75% real at 84.7% (Step 8) |
 
-**The honest answer to "where do loops break?"** A loop that learns only from earlier models' output breaks quickly and quietly. The first copy lost 15.6 points; every later copy lost a little more; and a simple check of the data's variety saw nothing wrong. The rare cases went first. Keeping real data in every generation was enough to stop the slide here, which is the practical lesson: a loop that improves models needs a steady supply of real data to stay honest."""),
+**The honest answer to "where do loops break?"** A loop that learns only from earlier models' output breaks quickly and quietly. The first copy lost 15.6 points; every later copy lost a little more; and a simple check of the data's variety saw nothing wrong. The rare cases went first. Keeping real data in every generation stopped the slide here, from about a quarter real data upward, but each made-up plot still diluted what the model knew. That is the practical lesson: a loop that improves models needs a steady supply of real data to stay honest, and more is better."""),
 ]
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={

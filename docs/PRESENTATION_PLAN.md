@@ -12,6 +12,7 @@ A story deck that walks through the whole project, one notebook at a time and on
 - **Slide 27:** "Variety disappears first" became "The damage was hidden": the made-up data kept its variety; what was lost is how features go together.
 - **Slide 29:** the verdict table gains a third row, the half-real-data loop.
 - **Slide 30:** the next steps are how little real data is enough, scoring rare cover types, and a live demo (the satellite idea dropped).
+- **Added 2026-12-09 (E-037):** a slide after the collapse accuracy slide, "A quarter real data stopped the slide, but more real data was always better"; the verdict's third row and the first next step changed to match. 35 slides in all.
 
 **Formats:** one self-contained HTML page, PowerPoint with speaker notes, PDF, a zip of every slide as a PNG, and `cover.png` for the thumbnail. All live in `scott/model-loop-lab/presentation/` and are linked from a "The story, as a presentation" section on the project's overview page.
 

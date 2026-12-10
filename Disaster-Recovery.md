@@ -133,7 +133,7 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `docs/PRESENTATION_PLAN.md` | Slide-by-slide plan for the deck |
 
 ### `results/` (committed outputs of the notebooks)
-`results/evolution_log.csv`, `results/race_log.csv`, `results/collapse_log.csv`, `results/collapse_log_half_real.csv`, `results/web/{baseline,evolution,search_compare,collapse}.json`, `results/web/images/*.png`.
+`results/evolution_log.csv`, `results/race_log.csv`, `results/collapse_log.csv`, `results/collapse_log_half_real.csv`, `results/collapse_real_share.csv`, `results/web/{baseline,evolution,search_compare,collapse}.json`, `results/web/images/*.png`.
 
 ---
 
@@ -235,7 +235,7 @@ cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
 | 01 | Covertype (downloads about 11 MB into `data/` the first time) | `results/web/baseline.json`, 5 charts | a few minutes |
 | 02 | `baseline.json` | `results/evolution_log.csv`, `evolution.json`, 5 charts | about 2 minutes |
 | 03 | `baseline.json`, `evolution.json` | `results/race_log.csv`, `search_compare.json`, 2 charts | about 16 minutes |
-| 04 | `baseline.json`, `evolution_log.csv` | `results/collapse_log*.csv`, `collapse.json`, 4 charts | about 2 minutes |
+| 04 | `baseline.json`, `evolution_log.csv` | `results/collapse_log*.csv`, `results/collapse_real_share.csv`, `collapse.json`, 5 charts | about 5 minutes |
 
 Every random step uses seed 42 (and seeds 1 to 4 in the race), so the same package versions give the same numbers. Compare with Section 11. A different scikit-learn version can shift numbers slightly; that is why the packages are pinned.
 
@@ -323,7 +323,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 | Notebook 01 | Baseline decision tree 77.18% on held-out plots; 100% on training plots; 33 levels, 2,341 leaves; 1,141 wrong |
 | Notebook 02 | Best 87.26% (extra trees, 300 trees, depth limit 40, leaf size 1, feature share 1.0) from generation 3; 38 models trained |
 | Notebook 03 | Final best per seed (1, 2, 3, 4, 42): random guessing 86.52, 84.78, 85.28, 86.32, 87.20%; evolution loop 86.94, 87.20, 87.22, 87.10, 87.26% (seed 42 stopped at 38 models); Optuna 87.04, 87.20, 86.56, 86.44, 87.22% |
-| Notebook 04 | Accuracy generation 0 → 10: 87.26% → 64.36% (made-up data only), 81.04% (half real data kept) |
+| Notebook 04 | Accuracy generation 0 → 10: 87.26% → 64.36% (made-up data only), 81.04% (half real data kept); Step 8 generation 10 with 10% / 25% / 75% real: 72.26% / 77.44% / 84.74% |
 
 ---
 
@@ -331,6 +331,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Notebook 04 now also writes `results/collapse_real_share.csv` and a fifth chart (E-037). |
 | 2026-12-08 | Portfolio rule added at the top (B-009); card handoff rewritten in the fields ADD-A-PROJECT.md asks for. |
 | 2026-11-30 | Presentation section: the deck now reads `results/web/` when built (E-026). |
 | 2026-11-28 | Card text and status updated to Live (E-021); notebooks 03 and 04 finished. |

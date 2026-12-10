@@ -59,6 +59,7 @@ The improvement loop then reached **87.3%** after 20 generations, 10 points high
 | 15 | Made-up data breaks the model; real data holds it | 87.26% → 64.36% (made-up only), 81.04% (half real) | 04, Steps 3–5 |
 | 16 | The damage was invisible to a simple check | Diversity 0.99–1.00 every generation | 04, Step 6 |
 | 17 | The rarest cover types fade first | Cottonwood/willow 47.8% → 8.7% | 04, Step 7 |
+| 18 | A quarter real data stops the slide; more real is always better | Generation 10: 10% real 72.3%, 25% 77.4%, 50% 81.0%, 75% 84.7% | 04, Step 8 |
 
 ## Notebook 01: Data and baseline
 
@@ -226,4 +227,12 @@ Generation 0 trains notebook 02's winner on the real plots. Each later generatio
 
 **Key numbers.** Share found, generation 0 → 10 with made-up data only (half real in brackets): Cottonwood/willow 47.8% → 8.7% (43.5%), Douglas-fir 78.5% → 43.6% (51.7%), Aspen 51.2% → 25.6% (34.1%), Lodgepole pine 92.1% → 67.5% (86.5%), Spruce/fir 83.3% → 60.9% (78.2%), Ponderosa pine 92.9% → 77.3% (87.7%), Krummholz 80.8% → 76.8% (74.6%).
 
-**What it means.** Rare types have the fewest plots for a generator to learn from, so their patterns blur fastest. Krummholz, rare but defined mostly by very high elevation, held up. Even with half real data, Douglas-fir and Aspen stayed well down. [Notebook 04, Step 7]
+**What it means.** Rare types have the fewest plots for a generator to learn from, so their patterns blur fastest. Krummholz, rare but defined mostly by very high elevation, held up. Even with half real data, Douglas-fir and Aspen stayed well down.
+
+**What's next.** Find how little real data is enough. [Notebook 04, Step 7]
+
+### Finding 18. A quarter real data stops the slide; more real is always better
+
+**Key numbers.** Accuracy at generation 1 → 10 with each share of real plots kept in every generation: 0% 71.62% → 64.36%; 10% 75.20% → 72.26%; 25% 77.76% → 77.44%; 50% 81.82% → 81.04%; 75% 84.70% → 84.74%. Real data alone: 87.26%.
+
+**What it means.** From about a quarter real data, the slide stopped: accuracy held flat after the first copy. But every share paid a price up front, in proportion to how much was made up (2.5 points at 75% real, 15.0 at 10%), and more real data was better all the way up. A quarter real data only matches the plain decision tree. Each share also means fewer real plots, so whether the made-up plots harm the model or simply add nothing is the next question to test: the same model trained on the real plots alone. [Notebook 04, Step 8; enhancement E-037]

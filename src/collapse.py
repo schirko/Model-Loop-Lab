@@ -134,8 +134,11 @@ def collapse_loop(split: Split, make_classifier: Callable, generations: int = 10
     return pd.DataFrame(rows)
 
 
-def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | None = None) -> dict:
-    """collapse.json for the site."""
+def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | None = None,
+           share_runs: dict | None = None) -> dict:
+    """collapse.json for the site. `share_runs` maps a real-data share (such
+    as 0.1) to that run's log; each becomes one line on the site's
+    "How little real data is enough?" chart."""
     gens = []
     for _, r in log.iterrows():
         g = {"gen": int(r["gen"]), "real_test_accuracy": round(float(r["accuracy"]), 4),
@@ -143,7 +146,12 @@ def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | Non
         if log_with_real is not None:
             g["with_real_accuracy"] = round(float(log_with_real.loc[log_with_real["gen"] == r["gen"], "accuracy"].iloc[0]), 4)
         gens.append(g)
-    return {"dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
-            "generative_model": "Gaussian mixture, one per cover type",
-            "classifier": classifier,
-            "generations": gens}
+    out = {"dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
+           "generative_model": "Gaussian mixture, one per cover type",
+           "classifier": classifier,
+           "generations": gens}
+    if share_runs:
+        out["real_share_runs"] = [
+            {"share": float(share), "accuracy": [round(float(a), 4) for a in run.sort_values("gen")["accuracy"]]}
+            for share, run in sorted(share_runs.items())]
+    return out

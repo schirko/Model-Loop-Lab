@@ -558,6 +558,26 @@ opener("Notebook 04: Model collapse", "04", "What happens when models learn only
   s.addNotes("The first copy did most of the damage: 15.6 points gone at once, and already below the plain decision tree on real data. Every later copy lost a little more, down to 64 percent. The green line is the same loop with half of every generation's plots real. It drops about six points, because half its data is made up, and then holds flat for all ten generations. Real data stopped the slide.");
 }
 
+// ---------- 26b. How little real data is enough? (E-037) ----------
+if (COL.real_share_runs) {
+  const G = COL.generations, labels = G.map((g) => String(g.gen));
+  const runs = COL.real_share_runs;
+  const shade = { 0: HEX.amber, 0.1: "A8CBB6", 0.25: "6FA58A", 0.5: HEX.spruce, 0.75: "173F2C" };
+  const at10 = (share) => runs.find((r) => r.share === share).accuracy[10];
+  const s = content("Notebook 04: Model collapse", "NOTEBOOK 04 · STEP 8", "A quarter real data stopped the slide, but more real data was always better");
+  s.addChart(pres.charts.LINE, runs.map((r) => ({ name: `${Math.round(r.share * 100)}% real`, labels, values: r.accuracy.map((v) => +(v * 100).toFixed(2)) })),
+    { ...lineBase, chartColors: runs.map((r) => shade[r.share] || HEX.gray), lineDataSymbol: "circle", lineDataSymbolSize: 4,
+      valAxisMinVal: 60, valAxisMaxVal: 90, valAxisMajorUnit: 10, valAxisLabelFormatCode: '0"%"', catAxisTitle: "Generation (0 = real plots)", showCatAxisTitle: true, catAxisTitleFontSize: 10, catAxisTitleColor: HEX.ink2,
+      showTitle: true, title: "Accuracy on real plots, by share of real data kept", titleFontSize: 12, titleColor: HEX.ink2, objectName: "Real share chart" });
+  callouts(s, [
+    ["25%", `real data was enough to hold accuracy flat (${pct(at10(0.25))} at generation 10)`],
+    [pct(at10(0.1)), "with only 10% real: the slide slows but doesn't stop"],
+    [`−${((G[0].real_test_accuracy - at10(0.75)) * 100).toFixed(1)} pts`, "even at 75% real: every made-up plot dilutes what the model knows"],
+  ]);
+  source(s, "Notebook 04, Step 8 (enhancement E-037); results/web/collapse.json.");
+  s.addNotes("The obvious follow-up: how little real data is enough? I reran the loop keeping 10, 25 and 75 percent real plots in every generation. From a quarter upward, the slide stopped: after the first copy the lines are flat. With a tenth it still slid. But look at where each line sits: every share paid a price up front, in proportion to how much was made up. Even three-quarters real data cost two and a half points. And a quarter real data only matches the plain decision tree, so all the loop's gains are gone. More real data was better all the way up.");
+}
+
 // ---------- 27. The damage was invisible ----------
 {
   const G = COL.generations, div = G.map((g) => g.diversity);
@@ -601,7 +621,7 @@ pres.addSection({ title: "Closing" });
   const rows = [
     ["Evolution loop (notebooks 02–03)", "Real held-out plots, every generation", "77.2% → 87.3%: +10.1 points, and the most reliable search"],
     ["Copy-of-a-copy loop (notebook 04)", "Nothing real after generation 0", `87.3% → ${pct(COL.generations[COL.generations.length - 1].real_test_accuracy)}: −22.9 points, rare trees first`],
-    ["Copy loop with half real data", "Half real plots, every generation", `Held near ${pct(COL.generations[COL.generations.length - 1].with_real_accuracy)} for ten generations`],
+    ["Copy loop keeping real data", "A quarter or more real plots, every generation", `Held flat: about 77% with a quarter real, ${pct(COL.generations[COL.generations.length - 1].with_real_accuracy)} with half`],
   ];
   const body = rows.map((r, i) => r.map((t, j) => ({ text: t, options: { bold: j === 0, fill: { color: i % 2 ? "FFFFFF" : "EEF3EF" }, color: "18201B" } })));
   s.addTable([head, ...body], { x: 0.5, y: 1.6, w: 9.0, colW: [2.8, 2.8, 3.4], fontSize: 13, rowH: 0.62, margin: [4, 8, 4, 8], border: { type: "none" }, objectName: "Verdict table" });
@@ -616,7 +636,7 @@ pres.addSection({ title: "Closing" });
   s.addText("WHAT'S NEXT", { x: 0.5, y: 0.55, w: 9, h: 0.3, fontSize: 11, bold: true, color: C.accent4, charSpacing: 1, margin: 0, isTextBox: true });
   s.addText("Three ways to take this further", { x: 0.5, y: 0.9, w: 9, h: 0.9, fontFace: THEME.headFontFace, fontSize: 28, bold: true, color: C.background1, valign: "top", margin: 0, isTextBox: true });
   const cards = [
-    ["How little real data is enough?", "Half real data stopped the slide. Would a quarter, or a tenth? That's the question builders of large AI models care about most."],
+    ["Harmful, or just useless?", "A quarter real data stops the slide. Next: train on those real plots alone, to see whether the made-up ones hurt or simply add nothing."],
     ["Score what matters", "The loop ignored rare trees because overall accuracy ignores them. Score it on the average across cover types instead."],
     ["A live demo", "A button on the site that runs five more generations while you watch."],
   ];
@@ -627,7 +647,7 @@ pres.addSection({ title: "Closing" });
     s.addText(text, { x: x + 0.22, y: 2.9, w: 2.4, h: 1.8, fontSize: 12, color: C.background2, valign: "top", margin: 0, isTextBox: true });
   });
   s.addText("Notebooks, findings and code: schirko.com/scott/model-loop-lab · github.com/schirko/model-loop-lab", { x: 0.5, y: 5.05, w: 8.4, h: 0.3, fontSize: 11, color: C.accent3, margin: 0, isTextBox: true });
-  s.addNotes("The obvious follow-up is the middle ground: if half real data stops the collapse, how little is enough? Second, the loop only cares about what it's scored on, so scoring it on the average across cover types would make it care about Aspen. And third, a live demo on the website. Thank you; I'm happy to take questions.");
+  s.addNotes("I've already answered how little real data is enough: about a quarter stops the slide. The next question is whether the made-up plots actively hurt, or just add nothing: train on the real plots alone and compare. Second, the loop only cares about what it's scored on, so scoring it on the average across cover types would make it care about Aspen. And third, a live demo on the website. Thank you; I'm happy to take questions.");
 }
 
 // ---------- Appendix ----------

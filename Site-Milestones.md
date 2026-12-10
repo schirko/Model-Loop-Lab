@@ -145,6 +145,7 @@ A "The story, as a presentation" section on the project's overview page shows th
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | E-037 added to M4: a quarter real data stops the collapse. |
 | 2026-12-08 | Portfolio rule restated and enforced by a build guard (B-009). |
 | 2026-11-30 | M8 done: the presentation covers all four notebooks (34 slides, every format). All required milestones are done; only the optional M7 live demo remains. |
 | 2026-11-28 | M3 and M4 done: all four notebooks finished and published; no sample data left. Card set to Live (E-021). Left: notebook 02 to 04 slides in the deck (E-026). |

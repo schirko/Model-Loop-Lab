@@ -122,6 +122,18 @@ One seed (42) drives every random step, so rerunning a notebook gives the same n
 
 Newest first. Every addition, removal or change goes here.
 
+### 2026-12-09: E-037 finished
+
+**Real results (Step 8, accuracy at generation 1 → 10):** 0% real 71.62 → 64.36%; 10% 75.20 → 72.26%; 25% 77.76 → 77.44%; 50% 81.82 → 81.04%; 75% 84.70 → 84.74%. Steps 3 and 4 reproduced their earlier numbers exactly (fixed seeds).
+**Changed:** `scripts/make_nb_04.py`: Step 8 notes and a summary row; the closing paragraph now says a quarter real data stopped the slide and more is better. The run notebook kept its outputs (text cells replaced, code checked identical). `site/collapse/index.html`: new "How little real data is enough?" section with a chart drawn from `real_share_runs` (hidden when the data has none). `site/index.html`: a new key finding, the `collapse_real_share.png` figure, notebook 04 card, 35-slide presentation section. `site/notebooks/index.html`: notebook 04 description. `docs/FINDINGS.md`: finding 18. `presentation/build_deck.js`: new slide 27 (native line chart, five shares), verdict row 3 and next-steps card 1 updated; all formats rebuilt (35 slides; PDF 655 KB, PowerPoint 455 KB, web page 7.3 MB, slide images 5.0 → 5.2 MB). `Disaster-Recovery.md`: Step 8's numbers in the checks.
+**Note:** an earlier partial run (in PyCharm with its dark theme) wrote `collapse_real_share.png` with a dark plot area; the full nbconvert run replaced it with the normal light chart.
+
+### 2026-12-09: E-037 how little real data is enough (code)
+
+**Why:** notebook 04 showed half real data stops the collapse but costs 5 to 6 points; the deck's last slide asks how little is enough.
+**Changed:** `scripts/make_nb_04.py` and notebook 04: new Step 8 reruns `collapse_loop()` with `keep_real` 0.10, 0.25 and 0.75 (0 and 0.5 come from Steps 3 and 4), prints accuracy at generations 0, 1, 2, 5 and 10 for every share, saves `results/collapse_real_share.csv`, and draws `collapse_real_share.png` (amber for no real data, darker greens for more). The save step is now Step 9 and passes every run to `to_web(..., share_runs=...)`. `src/collapse.py`: `to_web()` writes `real_share_runs` [{share, accuracy by generation}] when given; one new test. Checked on stand-in data: runs top to bottom.
+**Left:** the run on the PC, then notes, the Where loops break chart section, findings and a slide.
+
 ### 2026-12-08: B-009 portfolio rule, build guard
 
 **Report:** the portfolio project said this build wrote `B:\Development\Python\Schirko\scott\index.html` and overwrote its edits twice, citing ADD-A-PROJECT.md, section 4.

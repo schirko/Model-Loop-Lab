@@ -60,6 +60,20 @@
       <div><h3>What we're looking for</h3><p>Whether learning from made-up data costs anything, and how quickly the cost adds up from one generation to the next.</p></div>
       <div><h3>How to read it</h3><p>Generation 0 trained on the real plots. Each later point is one more copy of a copy. A falling line means each copy knows the real forest less well. The second line keeps half real plots in every generation.</p></div>
       <div><h3>What it means</h3><p>The first copy did most of the damage: 87.3% on real plots fell to 71.6%, already below the plain decision tree's 77.2%. Each later copy lost a little more, to 64.4% by generation 10. Keeping half real plots in every generation stopped the slide: accuracy held at about 81% to 82% for all ten generations. The rarest cover types faded most: Cottonwood/willow went from 11 of its 23 plots found to 2.</p></div>
+      <div><h3>What's next and why</h3><p>Half real data stopped the slide. The next chart asks how little real data is enough.</p></div>
+    </div>
+  </section>
+
+  <section id="share-section" hidden>
+    <div class="mll-chart-head">
+      <h2>How little real data is enough?</h2>
+    </div>
+    <div class="mll-chart" id="chart-share" role="img" aria-label="Line chart of accuracy on real plots by generation, one line for each share of real data kept in every generation"></div>
+    <p class="mll-chart-caption" id="cap-share">Accuracy on real held-out plots, by generation, for each share of real plots kept in every generation.</p>
+    <div class="mll-notes">
+      <div><h3>What we're looking for</h3><p>The same ten-generation loop with 0%, 10%, 25%, 50% and 75% of every generation's plots real. Is there a share below which the slide comes back, and does more than half keep paying?</p></div>
+      <div><h3>How to read it</h3><p>Each line is one run. The blue line keeps no real data, the same run as the chart above; the darker the green, the more real plots each generation keeps. Hover for each generation's score.</p></div>
+      <div><h3>What it means</h3><p id="share-meaning">A quarter real data was enough to stop the slide: with 25%, 50% or 75% real plots, accuracy held flat after the first copy, while 10% real still slid (75.2% to 72.3%). But every share paid a price set by how much was made up: by generation 10, 75% real cost 2.5 points against real data alone, half real 6.2, a quarter 9.8 and a tenth 15.0. At a quarter real the model only matches the plain tree's 77.2%. More real data was better all the way up.</p></div>
       <div><h3>What's next and why</h3><p>Accuracy shows that something is lost. The next chart checks the usual suspect: whether the made-up data lost its variety.</p></div>
     </div>
   </section>
@@ -178,8 +192,27 @@
   pick.max = last; pick.value = last;
   pick.addEventListener("input", () => drawElevation(Number(pick.value)));
 
-  drawAccuracy(); drawDiversity(); drawElevation(last);
-  MLL.onTheme(() => { drawAccuracy(); drawDiversity(); drawElevation(Number(pick.value)); });
+  function drawShares() {
+    const runs = col.real_share_runs;
+    if (!runs || !runs.length) return;
+    document.getElementById("share-section").hidden = false;
+    const green = MLL.css("--spruce"), none = MLL.css("--series-1");
+    const top = Math.max(...runs.map((r) => r.share)) || 1;
+    const traces = runs.map((r) => ({
+      x: gens, y: r.accuracy, name: Math.round(r.share * 100) + "% real",
+      mode: "lines+markers", opacity: r.share === 0 ? 1 : 0.35 + 0.65 * (r.share / top),
+      line: { width: r.share === 0 || r.share === 0.5 ? 2.5 : 1.8, color: r.share === 0 ? none : green },
+      marker: { size: 6 },
+      hovertemplate: Math.round(r.share * 100) + "% real, generation %{x}: %{y:.1%}<extra></extra>",
+    }));
+    MLL.draw("chart-share", traces, MLL.layout({
+      hovermode: "closest", showlegend: true, legend: { orientation: "h", x: 0, y: 1.14 },
+      xaxis: { title: { text: "Generation" }, tickvals: gens, range: [-0.5, last + 0.5] },
+      yaxis: { title: { text: "Accuracy on real plots" }, tickformat: ".0%" },
+    }));
+  }
+  drawAccuracy(); drawDiversity(); drawElevation(last); drawShares();
+  MLL.onTheme(() => { drawAccuracy(); drawDiversity(); drawElevation(Number(pick.value)); drawShares(); });
 })();
 </script>
 </body>

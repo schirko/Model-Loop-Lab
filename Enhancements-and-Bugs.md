@@ -85,6 +85,7 @@ All done.
 | E-006 | First commit and push of the project repo (`master` branch, `.idea` untracked) | Project | 2026-11-15 |
 | E-016 | Portfolio screenshot `model-loop-lab.png` (made by the portfolio session) | Site | 2026-11-15 |
 | E-017 | Portfolio card added, status "In progress" (made by the portfolio session) | Site | 2026-11-15 |
+| E-037 | How little real data is enough: notebook 04 Step 8 (10%, 25%, 75% real runs beside 0% and 50%), `collapse_real_share.png`, `results/collapse_real_share.csv`, `real_share_runs` in `collapse.json` with 1 test; notes; chart section on Where loops break; overview finding and figure; FINDINGS 18; one slide (35 in all) | Notebook 04 | 2026-12-09 |
 | E-026 | Presentation finished: slides 13–30 (notebooks 02 to 04, the verdict, what's next) and a 4-slide appendix, 34 slides with speaker notes; native charts read `results/web/*.json`, dot charts use the notebooks' PNGs; PDF, PowerPoint, web page and slide images rebuilt; overview updated | Presentation | 2026-11-30 |
 | E-030 | Every notebook saves its charts as PNG files for the site and the deck (notebooks 01 to 04: 16 charts) | Site | 2026-11-30 |
 | E-021 | Portfolio card text and status changed to Live (text in Disaster-Recovery.md, Section 10, passed to the portfolio project by Scott); card screenshot retaken with the finished overview | Site | 2026-11-28 |
@@ -115,6 +116,8 @@ All done.
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | E-037 done: a quarter real data stops the collapse; more real data is always better. Deck now 35 slides. |
+| 2026-12-09 | E-037 started: how little real data stops the collapse (notebook 04 Step 8). |
 | 2026-12-08 | B-009: portfolio `index.html` overwrite report checked; build guard and 2 tests added (suite 85). |
 | 2026-11-30 | E-026 done: the presentation tells the whole story, 34 slides (30 plus a 4-slide appendix), all formats rebuilt. Every required item is done. |
 | 2026-11-28 | E-011 to E-014 done: notebooks 03 and 04 finished and published, notes written from the real runs, no sample data left on the site. E-021: card text for Live given to Scott; new card screenshot. |

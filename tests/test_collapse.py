@@ -83,3 +83,13 @@ def test_to_web_matches_the_site_shape(logs):
     for g in d["generations"]:
         assert 0 <= g["real_test_accuracy"] <= 1 and 0 <= g["with_real_accuracy"] <= 1
         assert len(g["elevation_hist"]["bins"]) == len(g["elevation_hist"]["counts"])
+
+
+def test_to_web_carries_real_share_runs(logs):
+    log, with_real = logs
+    d = col.to_web(log, "Decision tree", with_real, share_runs={0.5: with_real, 0.0: log})
+    runs = d["real_share_runs"]
+    assert [r["share"] for r in runs] == [0.0, 0.5]
+    assert all(len(r["accuracy"]) == len(log) for r in runs)
+    assert runs[1]["accuracy"][-1] == d["generations"][-1]["with_real_accuracy"]
+    assert "real_share_runs" not in col.to_web(log, "Decision tree")
