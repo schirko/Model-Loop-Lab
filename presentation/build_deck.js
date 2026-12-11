@@ -646,7 +646,7 @@ pres.addSection({ title: "Closing" });
     s.addText(head, { x: x + 0.22, y: 2.1, w: 2.4, h: 0.75, fontSize: 16, bold: true, color: C.accent4, valign: "top", margin: 0, isTextBox: true });
     s.addText(text, { x: x + 0.22, y: 2.9, w: 2.4, h: 1.8, fontSize: 12, color: C.background2, valign: "top", margin: 0, isTextBox: true });
   });
-  s.addText("Notebooks, findings and code: schirko.com/scott/model-loop-lab · github.com/schirko/model-loop-lab", { x: 0.5, y: 5.05, w: 8.4, h: 0.3, fontSize: 11, color: C.accent3, margin: 0, isTextBox: true });
+  s.addText("Notebooks, findings and code: schirko.com/scott/model-loop-lab · github.com/schirko/Model-Loop-Lab", { x: 0.5, y: 5.05, w: 8.4, h: 0.3, fontSize: 11, color: C.accent3, margin: 0, isTextBox: true });
   s.addNotes("I've already answered how little real data is enough: about a quarter stops the slide. The next question is whether the made-up plots actively hurt, or just add nothing: train on the real plots alone and compare. Second, the loop only cares about what it's scored on, so scoring it on the average across cover types would make it care about Aspen. And third, a live demo on the website. Thank you; I'm happy to take questions.");
 }
 
@@ -679,7 +679,7 @@ appendix("APPENDIX A3 · LIMITS", "What this project does not show", [
 appendix("APPENDIX A4 · LINKS", "Everything is online", [
   "Project site, with every notebook as a web page: schirko.com/scott/model-loop-lab",
   "Findings, explained in plain English: schirko.com/scott/model-loop-lab/docs/FINDINGS.html",
-  "Code, tests and the full development log: github.com/schirko/model-loop-lab",
+  "Code, tests and the full development log: github.com/schirko/Model-Loop-Lab",
 ], "Everything shown today is online, including the notebooks with every step's code and output.");
 
 // ---------- Write ----------

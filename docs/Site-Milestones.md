@@ -18,7 +18,7 @@
 # Model Loop Lab: Site Milestones
 
 **Project:** Model Loop Lab, a portfolio project on whether AI can build better AI.
-**Lives at:** `B:\Development\Python\model-loop-lab` (PyCharm) and https://github.com/schirko/model-loop-lab
+**Lives at:** `B:\Development\Python\model-loop-lab` (PyCharm) and https://github.com/schirko/Model-Loop-Lab
 **Published at:** https://schirko.com/scott/model-loop-lab/ (through the Schirko repo)
 **Maintained by:** Claude, updated whenever a milestone starts, changes or finishes.
 **Recovery:** [`Disaster-Recovery.md`](../Disaster-Recovery.md) re-creates every part of the project from scratch.

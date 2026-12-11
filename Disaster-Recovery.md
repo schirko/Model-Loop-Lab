@@ -4,7 +4,7 @@ How to get every part of Model Loop Lab back after a loss: the code, the results
 
 **Kept current by Claude.** Every work item that adds, removes or changes a file, a package, a tool or a published page updates this document in the same change. `tests/test_recovery_docs.py` fails if a project file is not listed in Section 3, or if a package in `requirements.txt` is not pinned, so the document cannot quietly fall behind.
 
-**Last reviewed:** 2026-12-10: the two status files moved into `docs/` in the shared status format.
+**Last reviewed:** 2026-12-10: GitHub repo renamed `Model-Loop-Lab`; status files in `docs/`.
 
 **Portfolio rule (ADD-A-PROJECT.md, section 4): never write `scott/index.html`.** This project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png` in the Schirko repo. The portfolio project owns `scott/index.html` and `scott/styles.css` (and the shared `backbar.css` and favicons). Card changes go to Scott as text for the portfolio project. `scripts/build_site.py` writes only inside `SITE_DIR`, stops with an error if any file directly in `scott/` changed during a build, and tests check both. When committing the Schirko repo, add only this project's two paths, never `git add scott`.
 
@@ -16,7 +16,7 @@ How to get every part of Model Loop Lab back after a loss: the code, the results
 
 | Part | Lives in | Backed up by | Can it be regenerated? |
 |---|---|---|---|
-| Source code, notebooks, docs, site source, presentation source | `B:\Development\Python\model-loop-lab` and GitHub `schirko/model-loop-lab` (branch `master`) | Git (GitHub) and Scott's local backups | Yes: it is the source |
+| Source code, notebooks, docs, site source, presentation source | `B:\Development\Python\model-loop-lab` and GitHub `schirko/Model-Loop-Lab` (branch `master`) | Git (GitHub) and Scott's local backups | Yes: it is the source |
 | Results (`results/*.csv`, `results/web/*.json`, `results/web/images/*.png`) | Same repo, committed | Git and local backups | Yes, by rerunning notebooks 01 to 04 (Section 6) |
 | Run notebooks (with outputs) | `notebooks/*.ipynb`, committed | Git and local backups | Yes, by rerunning them |
 | Published presentation (`site/presentation/*`) | Same repo, committed | Git and local backups | Yes, Section 8 |
@@ -157,10 +157,10 @@ Only Python, Git and PyCharm are needed to run the notebooks, tests and site bui
 1. **Get the code.** In PowerShell:
    ```powershell
    cd B:\Development\Python
-   git clone https://github.com/schirko/model-loop-lab.git
+   git clone https://github.com/schirko/Model-Loop-Lab.git model-loop-lab
    cd model-loop-lab
    ```
-   Or restore the folder from a local backup.
+   The last word keeps the folder name `model-loop-lab` (lower case), which every path in this project and the build's `SITE_DIR` check expect; the GitHub repo itself is named `Model-Loop-Lab`. Or restore the folder from a local backup.
 
 2. **Create the Python environment** (use the full path to Python 3.14 if several Pythons are installed):
    ```powershell
@@ -302,7 +302,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 | Status | Live · ongoing enhancements |
 | Location text | schirko.com/scott/model-loop-lab |
 | Project URL | `model-loop-lab/` |
-| Code URL | https://github.com/schirko/model-loop-lab |
+| Code URL | https://github.com/schirko/Model-Loop-Lab |
 | Screenshot | `model-loop-lab.png` (in `scott/images/screenshots/`) |
 | Description | Can AI build better AI? A program builds models on Colorado forest data, keeps the best and improves them, lifting accuracy from 77% to 87%, and proves the most reliable way to search in a fair race against Optuna and random guessing. A second loop trains each generation only on data the last one made up: accuracy slides to 64%, the rarest trees vanish first, and keeping real data stops it. |
 | Tools | Python, scikit-learn, Optuna, Experiment design |
@@ -331,6 +331,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | GitHub repo renamed `schirko/Model-Loop-Lab`: clone command keeps the local folder name `model-loop-lab`; card's Code URL updated. |
 | 2026-12-10 | `Site-Milestones.md` and `Enhancements-and-Bugs.md` moved into `docs/` (shared status format). |
 | 2026-12-09 | Notebook 04 also writes `results/collapse_real_only.csv` and a sixth chart (E-038). |
 | 2026-12-09 | Notebook 04 now also writes `results/collapse_real_share.csv` and a fifth chart (E-037). |

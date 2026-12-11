@@ -356,7 +356,7 @@ Every slide follows the meat-prices pattern, so the audience always knows where 
 
 ### A4. Links
 - **Headline:** Everything is online.
-- **Content:** project site, notebooks and code: schirko.com/scott/model-loop-lab and github.com/schirko/model-loop-lab.
+- **Content:** project site, notebooks and code: schirko.com/scott/model-loop-lab and github.com/schirko/Model-Loop-Lab.
 
 ---
 

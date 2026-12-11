@@ -106,3 +106,12 @@ def test_overview_quotes_the_saved_race_and_collapse():
     cmp = json.loads(race.read_text(encoding="utf-8"))
     for method in ("evolution", "optuna", "random"):
         assert f"{cmp[method][-1]:.2%}" in page, f"overview should quote {method}'s middle run {cmp[method][-1]:.2%}"
+
+
+def test_github_links_use_the_repo_name():
+    """The repo was renamed Model-Loop-Lab on 2026-12-10; no page or build template may use the old name."""
+    import build_site
+    assert build_site.REPO_URL == "https://github.com/schirko/Model-Loop-Lab"
+    assert build_site.REPO_URL in build_site.BACKBAR
+    for page in SITE.rglob("*.html"):
+        assert "github.com/schirko/model-loop-lab" not in page.read_text(encoding="utf-8"), page.name

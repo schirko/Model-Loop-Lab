@@ -123,6 +123,13 @@ One seed (42) drives every random step, so rerunning a notebook gives the same n
 
 Newest first. Every addition, removal or change goes here.
 
+### 2026-12-10: GitHub repo renamed Model-Loop-Lab
+
+**Found:** the repo is now `schirko/Model-Loop-Lab` on GitHub (it was `schirko/model-loop-lab`); the PC's `origin` still pointed at the old URL, which GitHub redirects.
+**Changed:** `scripts/build_site.py`: new `REPO_URL` constant for the back bar's Code link on published notebook and findings pages (it had reused the site folder name `SLUG`, which stays `model-loop-lab`). Code links updated in `site/index.html` (three), `site/loop/index.html`, `site/collapse/index.html`, `site/notebooks/index.html` (two), `presentation/build_deck.js` (slide 31 and appendix A4; every presentation format rebuilt, sizes unchanged), `docs/PRESENTATION_PLAN.md`, `docs/Site-Milestones.md` and `Disaster-Recovery.md` (the clone command now names the folder `model-loop-lab` so local paths and the build's `SITE_DIR` check still work, and the card's Code URL). New test `test_github_links_use_the_repo_name` (suite 89). Unchanged on purpose: the local folder, the site path `schirko.com/scott/model-loop-lab/`, the `SLUG`, and older log entries here, which record the name as it was then.
+**On the PC:** `git remote set-url origin https://github.com/schirko/Model-Loop-Lab.git`.
+**Portfolio card:** its Code URL changes to https://github.com/schirko/Model-Loop-Lab (passed to the portfolio project by Scott).
+
 ### 2026-12-10: Status files converted to the shared format
 
 **Why:** IntelliDec Desk can show this project's status files but only edits them in the shared format.
