@@ -198,6 +198,18 @@ table.mll-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; fo
 .mll-table th { font-weight: 600; color: var(--ink-2); }
 .mll-table td.num, .mll-table th.num { text-align: right; }
 
+/* Milestone line (overview, milestones page) and table */
+.mll-milestone { font-size: 0.95rem; margin: -14px 0 26px; }
+.mll-milestone a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.mll-milestone a:hover { color: var(--spruce); border-bottom-color: var(--spruce); }
+.mll-milestone-label { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--spruce); background: var(--spruce-soft); border-radius: 4px; padding: 2px 7px; margin-right: 6px; }
+.mll-hero .mll-milestone { margin: 0 0 8px; }
+.mll-milestones td:nth-child(2), .mll-milestones td:nth-child(3) { white-space: normal; }
+@media (max-width: 560px) {
+  .mll-milestones th:first-child, .mll-milestones td:first-child { display: none; }
+  .mll-milestones th, .mll-milestones td { padding: 8px 6px; font-size: 0.9rem; }
+}
+
 /* Notebook list */
 .mll-nblist { list-style: none; padding: 0; margin: 20px 0 0; }
 .mll-nblist li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0; border-bottom: 1px solid var(--rule); }

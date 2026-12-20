@@ -115,3 +115,17 @@ def test_github_links_use_the_repo_name():
     assert build_site.REPO_URL in build_site.BACKBAR
     for page in SITE.rglob("*.html"):
         assert "github.com/schirko/model-loop-lab" not in page.read_text(encoding="utf-8"), page.name
+
+
+def test_overview_links_to_the_milestones_and_notebooks():
+    """The portfolio card asks for a milestone line near the top and a notebooks index."""
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    line = html.index("<!-- milestone-line -->")
+    assert line < html.index('id="findings"'), "the milestone line belongs near the top"
+    assert 'href="/scott/model-loop-lab/milestones/"' in html
+    assert 'href="/scott/model-loop-lab/notebooks/"' in html
+    milestones = (SITE / "milestones" / "index.html").read_text(encoding="utf-8")
+    assert "<!-- milestone-table -->" in milestones and "<!-- /milestone-table -->" in milestones
+    notebooks = (SITE / "notebooks" / "index.html").read_text(encoding="utf-8")
+    for nb in sorted((SITE.parent / "notebooks").glob("[0-9][0-9]_*.ipynb")):
+        assert f"/scott/model-loop-lab/notebooks/{nb.stem}.html" in notebooks, f"list {nb.stem} on the notebooks page"

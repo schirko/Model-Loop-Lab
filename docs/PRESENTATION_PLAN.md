@@ -47,7 +47,7 @@ Every slide follows the meat-prices pattern, so the audience always knows where 
 - **Section label:** A DATA STORY · MACHINE LEARNING ON COLORADO FOREST DATA
 - **Headline:** Can AI build better AI?
 - **Subtitle:** A program that builds, tests and improves its own models, how far it gets, and where the idea breaks.
-- **Byline:** Scott Schirkofsky · schirko.com/scott/model-loop-lab
+- **Byline:** the owner's name · schirko.com/scott/model-loop-lab
 - **Visual:** the overview page's generation strip (20 green bars rising), faint behind the title.
 - **Say:** "You've probably heard that AI is now helping to build the next generation of AI. I wanted to see what that actually looks like, so I built a small version of it myself. Today I'll show you what happened, step by step: where it works, how well, and the one way it reliably falls apart."
 

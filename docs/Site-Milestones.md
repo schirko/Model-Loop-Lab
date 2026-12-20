@@ -1,7 +1,9 @@
 ## Current Status
 - **Status:** Done
-- **Updated:** 2026-12-10
-- **Summary:** All required milestones are done and the site is live with real results (portfolio card: Live · ongoing enhancements); optional extras continue: E-038 is in progress and the M7 live demo is planned but not needed.
+- **Updated:** 2026-12-18
+- **Summary:** All required milestones are done and the site is live with real results (portfolio card: Live · ongoing enhancements); optional extras continue: E-038 has run and its notes are next, the project documents now follow the IntelliDec standard (version 9), and the M7 live demo is planned but not needed.
+- **Docs standard:** 9
+- **Instructions:** 8
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
@@ -21,8 +23,8 @@
 **Lives at:** `B:\Development\Python\model-loop-lab` (PyCharm) and https://github.com/schirko/Model-Loop-Lab
 **Published at:** https://schirko.com/scott/model-loop-lab/ (through the Schirko repo)
 **Maintained by:** Claude, updated whenever a milestone starts, changes or finishes.
-**Recovery:** [`Disaster-Recovery.md`](../Disaster-Recovery.md) re-creates every part of the project from scratch.
-**Format:** the shared status format (2026-12-10). Each milestone's old status note and its enhancement items are in brackets after its name; the change history that used to end this file is in `Beginning-End-Development-Guide.md`.
+**Recovery:** [`Disaster-Recovery.md`](Disaster-Recovery.md) re-creates every part of the project from scratch.
+**Format:** the shared status format (2026-12-10). Each milestone's old status note and its enhancement items are in brackets after its name; the change history that used to end this file is in `Beginning-End-Development-Guide.md`. Why the project exists and its scope: [`Project-Brief.md`](Project-Brief.md).
 
 ## The goal
 

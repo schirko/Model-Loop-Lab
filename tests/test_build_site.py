@@ -145,3 +145,64 @@ def test_no_project_code_names_the_portfolio_page():
         text = f.read_text(encoding="utf-8")
         for bad in ("scott/index.html", "scott\\index.html", "scott/styles.css", "scott\\styles.css"):
             assert bad not in text, f"{f.name} mentions {bad}"
+
+
+MILESTONES_MD = """## Current Status
+- **Status:** In Progress
+
+| # | Milestone | Status | Target date | Done date |
+|---|---|---|---|---|
+| M0 | Set up [items E-001 to E-006] | Done | - | 2026-11-15 |
+| M1 | Live demo [optional; item E-018] | Planned | - | - |
+| M2 | Notebook 02 | In Progress | 2026-12-30 | - |
+
+# Title after the table
+| not | the | milestone | table | row |
+"""
+
+
+def test_read_milestones_drops_internal_detail(tmp_path):
+    md = tmp_path / "Site-Milestones.md"
+    md.write_text(MILESTONES_MD, encoding="utf-8")
+    rows = build_site.read_milestones(md)
+    assert [r["id"] for r in rows] == ["M0", "M1", "M2"]
+    assert rows[0] == {"id": "M0", "name": "Set up", "status": "Done", "done": "2026-11-15", "optional": False}
+    assert rows[1]["optional"] and rows[1]["done"] == "" and "[" not in rows[1]["name"]
+    assert build_site.milestone_line(rows) == "1 of 3 milestones done · Next: Live demo (optional)"
+    done = [dict(r, status="Done") for r in rows]
+    assert build_site.milestone_line(done) == "All 3 milestones done"
+
+
+def test_build_fills_the_milestone_line_and_table(tmp_path, monkeypatch):
+    src = tmp_path / "site"
+    (src / "data").mkdir(parents=True)
+    markers = "\n".join(build_site.REQUIRED_MARKERS.values())
+    (src / "index.html").write_text(
+        markers + "<p><!-- milestone-line -->Milestones<!-- /milestone-line --></p>", encoding="utf-8")
+    (src / "milestones").mkdir()
+    (src / "milestones" / "index.html").write_text(
+        markers + "<!-- milestone-table -->filled at build<!-- /milestone-table -->", encoding="utf-8")
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "Site-Milestones.md").write_text(MILESTONES_MD, encoding="utf-8")
+    monkeypatch.setattr(build_site, "SITE_SRC", src)
+    monkeypatch.setattr(build_site, "RESULTS_WEB", tmp_path / "no-results")
+    monkeypatch.setattr(build_site, "NOTEBOOKS", tmp_path / "no-notebooks")
+    monkeypatch.setattr(build_site, "DOCS", docs)
+    target = tmp_path / "scott" / "model-loop-lab"
+    target.parent.mkdir()
+
+    assert build_site.build(target) == []
+    overview = (target / "index.html").read_text(encoding="utf-8")
+    assert "1 of 3 milestones done · Next: Live demo (optional)" in overview
+    table = (target / "milestones" / "index.html").read_text(encoding="utf-8")
+    assert "filled at build" not in table
+    assert "<td>Set up</td>" in table and "2026-11-15" in table and "E-001" not in table
+
+
+def test_the_real_milestone_file_reads_cleanly():
+    rows = build_site.read_milestones(build_site.DOCS / build_site.MILESTONES_FILE)
+    assert rows and all(r["id"].startswith("M") for r in rows)
+    assert all(r["status"] in {"Planned", "In Progress", "Blocked", "Done", "Parked"} for r in rows)
+    assert all("[" not in r["name"] for r in rows)
+    assert all(r["done"] for r in rows if r["status"] == "Done"), "every Done milestone needs a done date"

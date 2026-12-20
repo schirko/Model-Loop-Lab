@@ -16,7 +16,16 @@ Copy-Item .env.example .env
 
 ## Project documents
 
+All in `docs/`. Start with the Development Guide.
+
+- `docs/Beginning-End-Development-Guide.md`: the main record: how the pieces fit, the tech stack, decisions and the full change log
+- `docs/Project-Brief.md`: why the project exists, who it is for, and what is in and out of scope
+- `docs/Learning-Guide.md`: what was built and why, in plain language, and the rules for working on the project
 - `docs/Site-Milestones.md`: the plan and where each milestone stands
 - `docs/Enhancements-and-Bugs.md`: the working list of what to do next
-- `Disaster-Recovery.md`: how to re-create every part of the project from scratch, from a new PC to the published site
-- `Beginning-End-Development-Guide.md`: how the pieces fit together, plus the full change log
+- `docs/Training-Guide.md`: running the project day to day, and upkeep
+- `docs/Fallback-Guide.md`: rebuilding the code and local setup on a new PC
+- `docs/Disaster-Recovery.md`: re-creating every part of the project from scratch, from a new PC to the published site
+- `docs/Security.md`: every protection and check
+- `docs/Site-Plan.md`, `docs/Users-Manual.md`, `docs/Pre-Launch-Checklist.md`: the published site: its pages and look, how visitors use it, and the checks before each big release
+- `docs/FINDINGS.md` and `docs/PRESENTATION_PLAN.md`: every finding, and the slide-by-slide plan for the presentation

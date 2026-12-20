@@ -6,7 +6,7 @@
 // results in results/web/ (JSON and PNG charts) so they always match the notebooks.
 //
 // Run:  npm ci (once, in presentation/), then node presentation/build_deck.js,
-//       then .venv\Scripts\python presentation/make_formats.py. See Disaster-Recovery.md, Section 8.
+//       then .venv\Scripts\python presentation/make_formats.py. See docs/Disaster-Recovery.md, Section 8.
 
 const path = require("path");
 const pptxgen = require("pptxgenjs");

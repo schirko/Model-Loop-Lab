@@ -1,26 +1,74 @@
 # Model Loop Lab: Beginning-to-End Development Guide
 
-This guide records everything needed to rebuild Model Loop Lab from nothing, and every addition, removal or change made along the way. Claude updates it at the end of every work item.
+This guide records everything needed to rebuild Model Loop Lab from nothing, and every addition, removal or change made along the way. Claude updates it at the end of every work item. It is the project's main record under the IntelliDec Project Documents Standard (version 9; the adopted version is recorded in `Site-Milestones.md`).
 
-- **Part 1** lists the accounts, tools and outside services the project depends on.
-- **Status files:** `docs/Site-Milestones.md` and `docs/Enhancements-and-Bugs.md`, in the shared status format.
-- **Part 2** points to `Disaster-Recovery.md`, the complete, current rebuild and recovery runbook.
+## Overview
+
+**What it is:** a portfolio project asking whether AI can build better AI: an evolution loop that improves forest-cover models, a fair race against Optuna and random guessing, and a model-collapse loop that shows where such loops break. Four notebooks, a static site and a presentation. Why it exists and for whom: [`Project-Brief.md`](Project-Brief.md).
+
+**Where it lives:**
+- Project folder: `B:\Development\Python\model-loop-lab` (PyCharm), branch `master`
+- Code: https://github.com/schirko/Model-Loop-Lab (renamed from `model-loop-lab` on 2026-12-10; the folder keeps the lower-case name)
+- Live site: https://schirko.com/scott/model-loop-lab/, published through the Schirko (portfolio) repo, folder `Schirko\scott\model-loop-lab`
+
+**The other documents** (all in `docs/`):
+
+| Document | What it holds |
+|---|---|
+| [`Project-Brief.md`](Project-Brief.md) | Purpose, audience, goals, alternatives, scope, constraints |
+| [`Site-Milestones.md`](Site-Milestones.md) | Milestones and the Current Status block (IntelliDec Desk reads it) |
+| [`Enhancements-and-Bugs.md`](Enhancements-and-Bugs.md) | The one task list (IntelliDec Desk reads it) |
+| [`Learning-Guide.md`](Learning-Guide.md) | What was built and why, in plain language; rules for working on the project |
+| [`Training-Guide.md`](Training-Guide.md) | Daily running and upkeep |
+| [`Fallback-Guide.md`](Fallback-Guide.md) | Rebuilding the code and local setup |
+| [`Disaster-Recovery.md`](Disaster-Recovery.md) | Rebuilding everything, including the site, the card and the emergency plan |
+| [`Security.md`](Security.md) | Threat model, protections, secrets, privacy, checklist before each push |
+| [`Site-Plan.md`](Site-Plan.md), [`Users-Manual.md`](Users-Manual.md), [`Pre-Launch-Checklist.md`](Pre-Launch-Checklist.md) | The published site: pages and look, how visitors use it, checks before each big release |
+| [`FINDINGS.md`](FINDINGS.md), [`PRESENTATION_PLAN.md`](PRESENTATION_PLAN.md) | Every finding (published on the site); the slide-by-slide deck plan |
+
+**How this guide is organized:**
+- **Part 1** is the tech stack: the accounts, tools and outside services the project depends on.
+- **Part 2** points to `Fallback-Guide.md` and `Disaster-Recovery.md`, the rebuild and recovery runbooks.
 - **Part 3** explains how the pieces fit together.
-- **Part 4** is the development log, newest entry first.
+- **Decisions** lists every significant choice, with the options considered and when to revisit it.
+- **Part 4** is the development log (the standard's Steps and Change log), newest entry first.
 
 ---
 
-## Part 1. Accounts, tools and outside services
+## Part 1. Tech stack and outside services
 
 ### Accounts
 
 | Account | Used for | Notes |
 |---|---|---|
-| GitHub (`schirko`) | The `model-loop-lab` repository | Public repo |
+| GitHub (`schirko`) | The `Model-Loop-Lab` repository (named `model-loop-lab` until 2026-12-10) | Public repo |
 | GitHub, Schirko repo | Publishing the site | The site is copied into `Schirko\scott\model-loop-lab` and deploys with schirko.com |
 | VPS with Coolify | Hosting schirko.com | Coolify redeploys after the Schirko repo is pushed |
 
 No database, Render or Neon account is needed. The site is static files only.
+
+### Language and frameworks
+
+| What | Version | Used for |
+|---|---|---|
+| Python | 3.14.7 | Everything except the presentation build |
+| scikit-learn | 1.9.1 | Models, the Covertype download, scoring |
+| pandas, NumPy, SciPy | 3.1.1, 2.5.5, 1.18.1 | Data handling |
+| Optuna | 5.1.0 | The race's third searcher (notebook 03) |
+| matplotlib | 3.11.2 | The notebooks' charts |
+| nbconvert, markdown | pinned in `requirements.txt` | Running notebooks from the terminal; publishing notebooks and findings as web pages |
+| pytest | 9.2.0 | Tests |
+| python-pptx | 1.0.2 | Presentation formats (`requirements-presentation.txt`) |
+| pptxgenjs, jszip, playwright | 4.0.1, 3.10.1, 1.63.0 | The deck and the card screenshot (`presentation/package.json`) |
+| Plotly.js (basic bundle) | 2.35.3 | Interactive charts on the two experiment pages |
+
+Every package is pinned; `requirements-lock.txt` holds all 74 packages of the working `.venv`.
+
+**Hosting:** static files, published by copying the build into the Schirko (portfolio) repo; Coolify on the VPS redeploys schirko.com when that repo is pushed. The VPS, Coolify and the deployment belong to the portfolio project (`Disaster-Recovery.md`, Section 7).
+
+**Local AI models:** none. The project trains its own scikit-learn models; no Ollama model or outside AI service is used.
+
+**Outside services' limits and keys:** none of the services below needs an account, a key or a paid plan, and none has a limit this project comes near.
 
 ### Local tools
 
@@ -50,7 +98,7 @@ No database, Render or Neon account is needed. The site is static files only.
 
 ## Part 2. Rebuild from scratch
 
-The full rebuild, from a new PC to a republished site, is in **`Disaster-Recovery.md`** at the project root: what exists and where, every file in the project, tools and pinned versions, step-by-step recovery for each kind of loss, what the VPS must serve, and the numbers that prove a rebuild worked. It is kept current with every work item, and `tests/test_recovery_docs.py` fails if it falls behind (a new file not listed, or a package not pinned).
+The local rebuild (new PC to a running project) is in **[`Fallback-Guide.md`](Fallback-Guide.md)**. The full rebuild, from a new PC to a republished site, is in **[`Disaster-Recovery.md`](Disaster-Recovery.md)**, which links to the Fallback Guide for the PC part. It holds: what exists and where, every file in the project, tools and pinned versions, step-by-step recovery for each kind of loss, what the VPS must serve, and the numbers that prove a rebuild worked. It is kept current with every work item, and `tests/test_recovery_docs.py` fails if it falls behind (a new file not listed, or a package not pinned).
 
 It replaced the earlier step list here on 2026-11-28 (E-036), which had fallen out of date (it listed only notebooks 01 and 02 and used `copy` instead of PowerShell's `Copy-Item`).
 
@@ -62,7 +110,7 @@ It replaced the earlier step list here on 2026-11-28 (E-036), which had fallen o
 - `Schirko\scott\model-loop-lab\` (everything the build writes)
 - `Schirko\scott\images\screenshots\model-loop-lab.png` (its card screenshot)
 
-It never writes `scott\index.html` or `scott\styles.css`; the portfolio project owns those. Card changes are sent to Scott as text, and he passes them to the portfolio project. `scripts/build_site.py` writes only inside `SITE_DIR`, refuses any `SITE_DIR` not named `model-loop-lab`, and `tests/test_build_site.py::test_build_never_touches_portfolio_files` checks that the portfolio's files are left untouched.
+It never writes `scott\index.html` or `scott\styles.css`; the portfolio project owns those. Card changes are sent to the owner as text, and the owner passes them to the portfolio project. `scripts/build_site.py` writes only inside `SITE_DIR`, refuses any `SITE_DIR` not named `model-loop-lab`, and `tests/test_build_site.py::test_build_never_touches_portfolio_files` checks that the portfolio's files are left untouched.
 
 **What the build does** (`scripts/build_site.py`), in order:
 1. Copies `site/` into `SITE_DIR`.
@@ -119,16 +167,113 @@ One seed (42) drives every random step, so rerunning a notebook gives the same n
 
 ---
 
+## Decisions
+
+One row per significant choice. Added 2026-12-18 under the IntelliDec Project Documents Standard (version 9); the earlier rows are taken from the "Decisions" notes and "Why" lines in Part 4, where each choice was first recorded. Where the options or the reason weren't written down at the time, the row says "Not recorded". "Revisit if" is written now, looking forward.
+
+| Date | Decision | Options considered | Why | Revisit if |
+|---|---|---|---|---|
+| 2026-11-15 | A static HTML site under schirko.com/scott | A Streamlit app (the original plan) | No extra server; matches Meat Price Explorer; follows the portfolio's "Adding a project" guide | The live demo (M7, E-018) is built and needs a server |
+| 2026-11-15 | Plotly basic bundle 2.35.3 from cdnjs | The full Plotly bundle | The full bundle is several times larger, and only line and bar charts are needed | cdnjs is blocked or changes the file; local hosting (E-019) is done |
+| 2026-11-15 | Charts read JSON files, not numbers written into the pages | Numbers typed into the HTML | Notebooks update the site without anyone editing HTML | Never, unless the site moves to a framework |
+| 2026-11-15 | A stratified 20,000-plot sample, 75/25 split, seed 42 | A plain random sample; the full 581,012 plots: Not recorded | Cottonwood/willow is under 0.5% of plots, and a random sample could leave almost none; notebooks run in minutes | A result needs more rare-type plots, or more computing time becomes available |
+| 2026-11-15 | `evaluate()` trains a fresh clone of the model | Not recorded | The same settings always get the same score, and nothing carries over between runs; the loop depends on it | Never |
+| 2026-11-15 | Accuracy as the single score | Per-class scores (kept as an option) | Easy to explain ("correct on 86 of every 100 plots") | The rare cover types become the main question (they are reported beside accuracy already) |
+| 2026-11-16 | Four notebooks, one per milestone; the baseline goes into notebook 01 | A separate baseline notebook | Each notebook answers one question, and the site and deck follow the same order | A fifth question is added |
+| 2026-11-16 | Training score shown next to the held-out score; recall and precision per cover type | Not recorded | The gap shows overfitting, which the loop can fix; overall accuracy is dominated by the two common types | Never |
+| 2026-11-16 | The baseline gets its own results file; `save_web_result()` refuses unknown names and forces `"sample": false` | Keeping the baseline inside `evolution.json` | The site can show the baseline as soon as notebook 01 makes it; a typo or a sample file can't be published by mistake | A new results file is needed (add its name) |
+| 2026-11-16 | Run notebooks from the terminal with nbconvert when it matters | PyCharm's Run All only | Two PyCharm runs stopped after Step 4 without recording an error; nbconvert saves every output and stops with a clear message | Never; PyCharm stays fine for everyday runs |
+| 2026-11-16 | This project never writes `scott/index.html` or `scott/styles.css` | Not recorded (a portfolio rule) | The portfolio project owns them; card changes go to the owner as text | The portfolio project changes its rules |
+| 2026-11-20 | Five settings in the loop, including feature share | The four settings in the plan | Feature share makes a forest's trees differ and is one of the settings that matters most | A new model type is added |
+| 2026-11-20 | Survivors are never retrained (scores cached by settings) | Not recorded | Saves time and guarantees the best score never falls, so any rise is the loop's doing | Never |
+| 2026-11-20 | Generation 1 shown as a dot chart | Bars | Bars on an axis that doesn't start at zero would exaggerate the gaps | Never |
+| 2026-11-20 | Presentation published from part 1 on, growing with each notebook | Waiting until all notebooks were done | The other portfolio projects let visitors view and download their decks | Never |
+| 2026-11-20 | Deck in Cambria and Calibri; dark slides for the title and section openers | Not recorded | Both fonts ship with Office, so the PowerPoint looks the same on any PC | The deck moves to a format that embeds fonts |
+| 2026-11-27 | The race: 50 models per run, five seeds per method | One run of 200 models per method | Notebook 02 showed one seed is luck; 15 runs of 50 take about 20 minutes where 3 runs of 200 would take over an hour | A clear winner needs more models to show |
+| 2026-11-27 | The collapse loop uses notebook 02's winner as its classifier and adds a half-real-data run | Not recorded | Not recorded | A different classifier is to be tested |
+| 2026-11-27 | A Gaussian mixture generator, one per cover type | Not recorded | Not recorded | A stronger generator is wanted, to test whether collapse still happens |
+| 2026-11-28 | Disaster recovery document kept current by tests; every package pinned; the deck's theme step moved into the project | Not recorded | The owner asked whether the project could be re-created from scratch, and it could not reliably | Never |
+| 2026-12-08 | A build guard that stops if any file directly in `scott/` changes | Relying on the rule alone | The portfolio project reported overwrites (B-009); a guard makes the rule enforceable | Never |
+| 2026-12-10 | Status files in the shared format, in `docs/` | Not recorded | IntelliDec Desk edits them only in that format | The Desk's format changes |
+| 2026-12-10 | Keep the folder, site path and `SLUG` as `model-loop-lab` after the repo rename | Renaming the folder too | The build's `SITE_DIR` check, every command and the live URL use the lower-case name | Never |
+| 2026-12-18 | All project documents in `docs/`; Disaster-Recovery's PC rebuild moved to the Fallback Guide | Keeping the two in the project root; keeping the steps in both documents | The standard's documents folder is `docs/`; one place for each set of steps | The standard changes |
+
+---
+
 ## Part 4. Development log
 
-Newest first. Every addition, removal or change goes here.
+Newest first. Every addition, removal or change goes here. Each entry says what was built, why, and how it was checked; this log is both the standard's Steps and its Change log.
+
+**How each change is checked.** Unless an entry says otherwise:
+- the full test suite is run on the PC before the commit (`.venv\Scripts\python -m pytest -q`);
+- every file Claude writes to the PC has its size confirmed there afterwards (B-007, B-008);
+- every number in notes, pages and slides is checked against the notebook's saved output;
+- pages are built and opened before publishing.
+
+### 2026-12-19: E-055 milestone line and plan page
+
+**Why:** the portfolio project now tells employers that every project runs on a written plan of milestones and that the data work is in notebooks. It asked each project page for a milestone line near the top, linked to a list of milestones, and for a notebook index (2026-12-20 request).
+**Added:**
+- `scripts/build_site.py`: `read_milestones()` reads the table in `docs/Site-Milestones.md`, dropping anything in [brackets] (item numbers and notes) and marking a milestone optional when its bracket says so. `milestone_line()` gives "8 of 9 milestones done · Next: Live "run more generations" demo on the VPS (optional)". `milestone_table()` builds the plan page's table. `fill_milestones()` replaces the text between `<!-- milestone-line -->` and `<!-- milestone-table -->` markers on every published page. It runs at each build, so the site always matches the file, including changes made by IntelliDec Desk.
+- `site/index.html`: a "Plan" line under the byline, linking to the new page.
+- `site/milestones/index.html`: "The plan": every milestone with its status and done date, with the portfolio's head links, back bar and noindex tag, and absolute `/scott/` links.
+- `site/assets/site.css`: styles for the line and the table. The # column is hidden on phones so the dates fit.
+- Tests:
+  - `test_read_milestones_drops_internal_detail`;
+  - `test_build_fills_the_milestone_line_and_table`;
+  - `test_the_real_milestone_file_reads_cleanly` (every Done milestone has a done date);
+  - `test_overview_links_to_the_milestones_and_notebooks` (the line sits above Key findings, and the notebook index lists every notebook).
+
+**Notebooks:** `notebooks/index.html` already existed with a description of each notebook, so the card's Notebooks button points there. The overview has no `#notebooks` section; its notebook cards are under `#analysis`.
+**Documents:**
+- Disaster-Recovery: Section 3 (new page), Section 10 (card fields), Section 11 (checks);
+- Site Plan, Users Manual and Training Guide;
+- E-055 closed.
+
+**Checked:**
+- the new tests and the existing build and page tests pass in Claude's workspace;
+- a build of the real `site/` with the real milestone file was opened at desktop and phone width.
+
+**Not yet published:** the next build waits for E-038's notes, so notebook 04's placeholders aren't published. The portfolio project is told when it is live.
+
+### 2026-12-18: Project Documents Standard version 9 adopted
+
+**Why:** IntelliDec Desk checked the project's documents against its Project Documents Standard (version 9, read from `B:\Development\Python\IntelliDec-Desk\docs\Project-Docs-Standard.md`) and found duplicate status files and missing documents.
+**Duplicates merged:** the project root still held the pre-conversion copies of `Site-Milestones.md` and `Enhancements-and-Bugs.md` beside the `docs/` copies, because the `git rm` after the 2026-12-10 conversion wasn't run. Checked ID by ID: every item, milestone and change-history row in the root copies was already in `docs/` (the history in this guide). The one thing only the root copy had, the notebooks overview table, was added back to the end of `docs/Enhancements-and-Bugs.md`. No item was renumbered. The root copies were removed with `git rm`.
+**Moved with `git mv`, history kept:** `Beginning-End-Development-Guide.md` and `Disaster-Recovery.md`, from the project root into `docs/`. Links updated in `README.md`, `docs/Site-Milestones.md`, `docs/Enhancements-and-Bugs.md` and Disaster-Recovery itself, and in the comments of `presentation/build_deck.js` and `presentation/make_formats.py`. `tests/test_recovery_docs.py` now reads `docs/Disaster-Recovery.md`, and a new test (`test_project_documents_live_in_docs_only`) checks that every standard document exists in `docs/`, is listed in Disaster-Recovery Section 3, and has no copy left in the root (suite 90).
+**New documents in `docs/`:**
+- `Project-Brief.md`;
+- `Learning-Guide.md`, with "Rules for working on this app" and a list of the extra files (FINDINGS.md, PRESENTATION_PLAN.md, the notebook generators);
+- `Security.md`;
+- `Fallback-Guide.md` (Disaster-Recovery's Section 4 moved there; Section 4 now links to it);
+- `Training-Guide.md`, with Upkeep;
+- `Site-Plan.md`, `Users-Manual.md` and `Pre-Launch-Checklist.md`, since the site is published.
+
+The Brief, the Site Plan and the Checklist are marked "written after the fact".
+**New sections:**
+- this guide: Overview, Tech stack (Part 1 extended), Decisions, and "How each change is checked";
+- Disaster-Recovery: Section 12, Emergency plan, and Section 13, Restore tests.
+
+**Roles, not names:** the owner's name was replaced with "the owner" in every document and the README (standard rule 13). Paths and URLs that contain a name were kept (Desk item E-039). The published pages and the deck still name the owner on purpose (Desk item E-040).
+**Status:** `docs/Site-Milestones.md` Current Status gains `Docs standard: 9` and `Instructions: 8`.
+**New open items:**
+- Desk feedback E-039 to E-045;
+- items for the owner E-046 to E-050;
+- checks E-051 to E-054;
+- bugs found while writing: B-010 (stale "sample data" sentence on the overview), B-011 (local paths in two published notebooks), B-012 (outdated description on Where loops break).
+
+**Checked:**
+- the recovery tests were run against the new layout in Claude's workspace;
+- every test, file and setting the new documents name was read in the source;
+- the notebooks' saved outputs were searched for paths and names;
+- the full suite is to be run on the PC after the `git mv` (commands given to the owner).
 
 ### 2026-12-10: GitHub repo renamed Model-Loop-Lab
 
 **Found:** the repo is now `schirko/Model-Loop-Lab` on GitHub (it was `schirko/model-loop-lab`); the PC's `origin` still pointed at the old URL, which GitHub redirects.
 **Changed:** `scripts/build_site.py`: new `REPO_URL` constant for the back bar's Code link on published notebook and findings pages (it had reused the site folder name `SLUG`, which stays `model-loop-lab`). Code links updated in `site/index.html` (three), `site/loop/index.html`, `site/collapse/index.html`, `site/notebooks/index.html` (two), `presentation/build_deck.js` (slide 31 and appendix A4; every presentation format rebuilt, sizes unchanged), `docs/PRESENTATION_PLAN.md`, `docs/Site-Milestones.md` and `Disaster-Recovery.md` (the clone command now names the folder `model-loop-lab` so local paths and the build's `SITE_DIR` check still work, and the card's Code URL). New test `test_github_links_use_the_repo_name` (suite 89). Unchanged on purpose: the local folder, the site path `schirko.com/scott/model-loop-lab/`, the `SLUG`, and older log entries here, which record the name as it was then.
 **On the PC:** `git remote set-url origin https://github.com/schirko/Model-Loop-Lab.git`.
-**Portfolio card:** its Code URL changes to https://github.com/schirko/Model-Loop-Lab (passed to the portfolio project by Scott).
+**Portfolio card:** its Code URL changes to https://github.com/schirko/Model-Loop-Lab (passed to the portfolio project by the owner).
 
 ### 2026-12-10: Status files converted to the shared format
 
@@ -173,7 +318,7 @@ Newest first. Every addition, removal or change goes here.
 | 2026-12-09 | E-037 started: how little real data stops the collapse (notebook 04 Step 8). |
 | 2026-12-08 | B-009: portfolio `index.html` overwrite report checked; build guard and 2 tests added (suite 85). |
 | 2026-11-30 | E-026 done: the presentation tells the whole story, 34 slides (30 plus a 4-slide appendix), all formats rebuilt. Every required item is done. |
-| 2026-11-28 | E-011 to E-014 done: notebooks 03 and 04 finished and published, notes written from the real runs, no sample data left on the site. E-021: card text for Live given to Scott; new card screenshot. |
+| 2026-11-28 | E-011 to E-014 done: notebooks 03 and 04 finished and published, notes written from the real runs, no sample data left on the site. E-021: card text for Live given to the owner; new card screenshot. |
 | 2026-11-28 | E-036 done: `Disaster-Recovery.md` and the recovery rule. Notebooks 03 and 04 have been run on the PC; their notes (E-012, E-014) are next. |
 | 2026-11-27 | E-011 and E-013 written: notebooks 03 and 04, `src/race.py`, `src/collapse.py`, 16 tests (suite 76). The race uses a 50-model budget with five seeds instead of one 200-model run. |
 | 2026-11-25 | E-025 done: notebook 02 finished. Winner 637 mistakes vs 1,141; Douglas-fir +26 points; Aspen 51%; Cottonwood/willow down; training gap 22.8 → 12.7 points. E-035: portfolio screenshot retaken. **To reach Live:** E-026 (02 slides), E-011/E-012 (notebook 03), E-013/E-014 (notebook 04), then E-021. |
@@ -218,7 +363,7 @@ Newest first. Every addition, removal or change goes here.
 **Report:** the portfolio project said this build wrote `B:\Development\Python\Schirko\scott\index.html` and overwrote its edits twice, citing ADD-A-PROJECT.md, section 4.
 **Checked:** `scripts/build_site.py` writes only inside `SITE_DIR` (`scott\model-loop-lab`): it clears and copies that folder, overlays results, and writes notebook and findings pages under it. No step writes `index.html` outside it, and no script in the project names the portfolio's page. On the PC, `scott\model-loop-lab\index.html` is the 2026-11-28 version (the build has not run since), while `scott\index.html` was changed on 2026-12-08. So nothing was removed: there was no such step.
 **Added anyway:** `portfolio_fingerprint()` in `scripts/build_site.py`; `build()` hashes every file directly in `scott/` before and after building and stops with "STOP: the build changed portfolio files it does not own" if any differ (the old body is now `_build()`). Tests `test_build_stops_if_portfolio_files_change` and `test_no_project_code_names_the_portfolio_page`.
-**Rule, recorded at the top of Disaster-Recovery.md:** never write `scott/index.html`; this project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png`; card changes go to Scott as text. Commit the Schirko repo with only those two paths, never `git add scott`, which would also commit whatever state `scott/index.html` is in.
+**Rule, recorded at the top of Disaster-Recovery.md:** never write `scott/index.html`; this project owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png`; card changes go to the owner as text. Commit the Schirko repo with only those two paths, never `git add scott`, which would also commit whatever state `scott/index.html` is in.
 
 ### 2026-11-30: E-026 presentation finished
 
@@ -226,14 +371,14 @@ Newest first. Every addition, removal or change goes here.
 
 ### 2026-11-28: E-011 to E-014 finished, E-021 card set to Live
 
-**Real results, notebook 03 (15.7 minutes on Scott's PC, 738 models logged):** final best per run, seeds 1, 2, 3, 4, 42: random guessing 86.52, 84.78, 85.28, 86.32, 87.20%; evolution loop 86.94, 87.20, 87.22, 87.10, 87.26% (seed 42 stopped at 38 models, reproducing notebook 02); Optuna 87.04, 87.20, 86.56, 86.44, 87.22%. Middle-run best after 10/20/30/50 models: random 84.28/86.32/86.32/86.32, loop 84.28/85.86/86.40/87.20, Optuna 84.52/84.88/86.08/87.04. Only the loop's seed-42 run reached 87.26% (model 22).
+**Real results, notebook 03 (15.7 minutes on the owner's PC, 738 models logged):** final best per run, seeds 1, 2, 3, 4, 42: random guessing 86.52, 84.78, 85.28, 86.32, 87.20%; evolution loop 86.94, 87.20, 87.22, 87.10, 87.26% (seed 42 stopped at 38 models, reproducing notebook 02); Optuna 87.04, 87.20, 86.56, 86.44, 87.22%. Middle-run best after 10/20/30/50 models: random 84.28/86.32/86.32/86.32, loop 84.28/85.86/86.40/87.20, Optuna 84.52/84.88/86.08/87.04. Only the loop's seed-42 run reached 87.26% (model 22).
 **Real results, notebook 04 (about 2 minutes):** made-up data only 87.26% (gen 0), 71.62 (1), 68.98 (2), 68.04 (5), 64.36 (10); half real 81.82 (1) then 81.0 to 82.2 through gen 10. Diversity 0.99 to 1.00 throughout. Recall gen 0 → 10 (made-up only): Cottonwood/willow 47.8 → 8.7%, Douglas-fir 78.5 → 43.6, Aspen 51.2 → 25.6, Lodgepole 92.1 → 67.5, Spruce/fir 83.3 → 60.9, Ponderosa 92.9 → 77.3, Krummholz 80.8 → 76.8.
 **Changed:** `scripts/make_nb_03.py` and `scripts/make_nb_04.py`: every "What it means" and both summaries written from the runs. The run notebooks on the PC keep their outputs: only their text cells were replaced (code cells checked identical), so no rerun was needed. `site/loop/index.html`: race notes. `site/collapse/index.html`: accuracy notes; the "What is being lost?" section rewritten, because the expected narrowing did not happen (what was lost is how features go together); elevation text no longer says its range narrows. `site/index.html`: stat cards 77.2% / 87.3% / 64.4% / 81.0%, "The race" and "Where the loop breaks" paragraphs, five new key findings, four new figures, notebook 03 and 04 cards linked, three new "How it was done" steps, headings no longer say "so far". `site/notebooks/index.html`: 03 and 04 finished and linked. `docs/FINDINGS.md`: findings 12–17, new words (seed, Optuna, made-up data, Gaussian mixture, model collapse, diversity), status all four finished. `tests/test_site_pages.py`: the overview must quote the saved race and collapse results.
-**Portfolio:** new card screenshot (the finished overview). New card text and Live status given to Scott for the portfolio project; recorded in `Disaster-Recovery.md`, Section 10.
+**Portfolio:** new card screenshot (the finished overview). New card text and Live status given to the owner for the portfolio project; recorded in `Disaster-Recovery.md`, Section 10.
 
 ### 2026-11-28: E-036 disaster recovery
 
-**Why:** Scott asked whether the project could be completely re-created from scratch. It could not reliably: Part 2's step list had fallen behind (notebooks 03 and 04, `src/race.py`, `src/collapse.py` and the screenshot script were missing), package versions were not pinned, and the presentation build loaded a theme helper from Claude's own workspace, outside the project.
+**Why:** The owner asked whether the project could be completely re-created from scratch. It could not reliably: Part 2's step list had fallen behind (notebooks 03 and 04, `src/race.py`, `src/collapse.py` and the screenshot script were missing), package versions were not pinned, and the presentation build loaded a theme helper from Claude's own workspace, outside the project.
 **Added:** `Disaster-Recovery.md` (what exists and where, every project file, rebuilding a PC, republishing the site, re-creating results, what the VPS must serve, rebuilding the presentation and screenshot, the portfolio card text, and the numbers to check). `requirements-lock.txt` (all 74 packages in the working `.venv`, read from the PC) and `requirements-presentation.txt` (`python-pptx==1.0.2`). `presentation/theme.js`, the project's own step that writes the deck's colors into the PowerPoint theme; a rebuilt deck's theme is byte-for-byte the same as before. `presentation/package.json` and `package-lock.json` (pptxgenjs 4.0.1, jszip 3.10.1, playwright 1.63.0, the two fonts, plotly basic 2.35.3). `tests/test_recovery_docs.py` (6 tests: every code, notebook, test, page and deck file is listed; root files listed; Python packages pinned; the lock covers the direct packages; Node packages pinned; the deck loads nothing from outside the project).
 **Changed:** `requirements.txt` pinned with `==` to the PC's versions, and `scipy` listed directly. `presentation/build_deck.js` uses `./theme.js` instead of the `PPTX_SKILL` path. `scripts/portfolio_screenshot.js` loads its packages from `presentation/node_modules`. `.gitignore` ignores `presentation/node_modules/`. Part 1 of this guide lists tool versions; Part 2 now points to `Disaster-Recovery.md`. `README.md` lists the new document.
 **Standing rule:** every work item updates `Disaster-Recovery.md` in the same change when it adds, removes or changes a file, package, tool or published page.
@@ -261,7 +406,7 @@ Newest first. Every addition, removal or change goes here.
 
 ### 2026-11-24: E-010 done: notebook 02 full run and notes
 
-**Real result:** 20 generations in 1.3 minutes on Scott's PC; 38 models trained (of a possible 143). Best by generation: 87.20%, 87.22%, then 87.26% from generation 3 to 20. Median: 74.3%, 81.2%, 86.7%, then about 87.0% from generation 4. New models per generation: 10, 7, 7, 3, 5, 3, 0, 1, 0, 1, 1, then 0 from generation 12. Winner: extra trees, 300 trees, depth limit 40, leaf size 1, feature share 1.0, 87.26% (+10.1 points).
+**Real result:** 20 generations in 1.3 minutes on the owner's PC; 38 models trained (of a possible 143). Best by generation: 87.20%, 87.22%, then 87.26% from generation 3 to 20. Median: 74.3%, 81.2%, 86.7%, then about 87.0% from generation 4. New models per generation: 10, 7, 7, 3, 5, 3, 0, 1, 0, 1, 1, then 0 from generation 12. Winner: extra trees, 300 trees, depth limit 40, leaf size 1, feature share 1.0, 87.26% (+10.1 points).
 **Files made by the run (on the PC):** `results/evolution_log.csv`, `results/web/evolution.json`, `results/web/images/evolution_generations.png`.
 **Changed:** `scripts/make_nb_02.py` and notebook 02: Step 5 and Step 6 "What it means" written from the run; Step 5's time estimate (was "15 to 30 minutes") now states the real 1.3 minutes and explains why repeats are not retrained; Step 5's "usually 7 new models" corrected; the chart's band now has a legend entry ("Range, worst to best").
 **Changed:** `site/loop/index.html` "What it means" under the generations chart written from the run. `site/index.html`: "The loop so far" paragraph, two notebook 02 key findings, the `evolution_generations.png` figure, notebook 02 card status. `docs/FINDINGS.md`: notebook 02 findings 7 and 8.
@@ -321,7 +466,7 @@ Newest first. Every addition, removal or change goes here.
 
 ### 2026-11-16: Portfolio ownership rule
 
-**Rule:** this project never writes `scott/index.html` or `scott/styles.css`. It owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png`. Card changes go to Scott as text.
+**Rule:** this project never writes `scott/index.html` or `scott/styles.css`. It owns only `scott/model-loop-lab/` and `scott/images/screenshots/model-loop-lab.png`. Card changes go to the owner as text.
 **Checked:** `scripts/build_site.py` had no step writing `index.html` or `styles.css` (it writes only inside `SITE_DIR`), so nothing was removed.
 **Added:** test `test_build_never_touches_portfolio_files` (suite now 34).
 

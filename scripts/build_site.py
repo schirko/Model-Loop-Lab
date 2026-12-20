@@ -7,7 +7,9 @@ Steps, in order:
 3. Publish every notebook that has been run (notebooks/*.ipynb with saved
    outputs) as a web page in notebooks/, with the portfolio back bar.
 4. Publish docs/FINDINGS.md as docs/FINDINGS.html, with the back bar.
-5. Check every page carries the back bar, favicon and noindex tag.
+5. Fill the milestone line (overview) and the milestones page from
+   docs/Site-Milestones.md, so they always match the plan.
+6. Check every page carries the back bar, favicon and noindex tag.
 
 It writes only inside SITE_DIR and never touches the portfolio's own
 index.html or styles.css (portfolio rule, ADD-A-PROJECT.md section 4). As a
@@ -35,6 +37,11 @@ DOCS = ROOT / "docs"
 SLUG = "model-loop-lab"
 REPO_URL = "https://github.com/schirko/Model-Loop-Lab"   # GitHub repo (renamed from model-loop-lab on 2026-12-10)
 PROJECT_NAME = "Model Loop Lab"
+MILESTONES_FILE = "Site-Milestones.md"   # in DOCS; IntelliDec Desk may edit it
+
+# Filled in by fill_milestones(): the text between each pair of markers is replaced.
+MILESTONE_LINE = ("<!-- milestone-line -->", "<!-- /milestone-line -->")
+MILESTONE_TABLE = ("<!-- milestone-table -->", "<!-- /milestone-table -->")
 
 REQUIRED_MARKERS = {
     "back bar": "sx-backbar",
@@ -177,6 +184,84 @@ def publish_docs(site_dir: Path, docs: Path = DOCS) -> list[str]:
     return published
 
 
+def read_milestones(path: Path) -> list[dict]:
+    """Read the milestone table (# | Milestone | Status | Target date | Done date)
+    from Site-Milestones.md. Internal detail in [brackets] is dropped; a bracket
+    that says "optional" marks the milestone optional."""
+    rows: list[dict] = []
+    in_table = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not in_table:
+            in_table = len(cells) >= 5 and cells[0] == "#" and cells[1].lower() == "milestone"
+            continue
+        if set("".join(cells)) <= set("-: "):
+            continue
+        ident, name, status, _target, done = cells[:5]
+        optional = re.search(r"\[[^\]]*\boptional\b", name, flags=re.I) is not None
+        rows.append({
+            "id": ident,
+            "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
+            "status": status,
+            "done": "" if done in ("", "-", "—") else done,
+            "optional": optional,
+        })
+    return rows
+
+
+def milestone_line(rows: list[dict]) -> str:
+    """One line for the top of the overview, e.g. "8 of 9 milestones done · Next: ..."."""
+    done = sum(r["status"].lower() == "done" for r in rows)
+    left = [r for r in rows if r["status"].lower() != "done"]
+    if not left:
+        return f"All {len(rows)} milestones done"
+    nxt = left[0]
+    extra = " (optional)" if nxt["optional"] else ""
+    return f"{done} of {len(rows)} milestones done · Next: {nxt['name']}{extra}"
+
+
+def milestone_table(rows: list[dict]) -> str:
+    """The milestones page's table: each milestone, its status and done date."""
+    body = []
+    for r in rows:
+        status = r["status"] + (" (optional)" if r["optional"] else "")
+        cls = ' class="mll-status is-done"' if r["status"].lower() == "done" else ' class="mll-status"'
+        body.append(f'<tr><td>{html.escape(r["id"])}</td><td>{html.escape(r["name"])}</td>'
+                    f'<td><span{cls}>{html.escape(status)}</span></td>'
+                    f'<td>{html.escape(r["done"]) or "&ndash;"}</td></tr>')
+    return ('<div class="mll-table-wrap"><table class="mll-table mll-milestones">'
+            "<thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>"
+            "<tbody>" + "".join(body) + "</tbody></table></div>")
+
+
+def fill_between(page_html: str, markers: tuple[str, str], content: str) -> str:
+    """Replace whatever sits between a pair of markers, keeping the markers."""
+    start, end = markers
+    pattern = re.escape(start) + ".*?" + re.escape(end)
+    return re.sub(pattern, lambda m: start + content + end, page_html, flags=re.S)
+
+
+def fill_milestones(site_dir: Path, milestones: Path) -> str:
+    """Fill the milestone line and table on every published page that has the markers.
+    Returns the line used."""
+    rows = read_milestones(milestones)
+    line = html.escape(milestone_line(rows))
+    table = milestone_table(rows)
+    for page in site_dir.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        if MILESTONE_LINE[0] not in text and MILESTONE_TABLE[0] not in text:
+            continue
+        text = fill_between(text, MILESTONE_LINE, line)
+        text = fill_between(text, MILESTONE_TABLE, table)
+        page.write_text(text, encoding="utf-8")
+    return html.unescape(line)
+
+
 def portfolio_fingerprint(portfolio: Path) -> dict[str, str]:
     """Hash every file directly in the portfolio folder (index.html, styles.css,
     backbar.css, favicons). This project owns none of them."""
@@ -225,6 +310,9 @@ def _build(site_dir: Path) -> list[str]:
     if DOCS.exists():
         docs = publish_docs(site_dir)
         print("Docs published: " + (", ".join(docs) if docs else "none"))
+    milestones = DOCS / MILESTONES_FILE
+    if milestones.exists():
+        print("Milestones: " + fill_milestones(site_dir, milestones))
     return check_pages(site_dir)
 
 
