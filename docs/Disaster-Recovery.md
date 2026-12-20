@@ -337,6 +337,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-19 | Every page's back bar links the milestones page (source pages and the build's `BACKBAR`). |
 | 2026-12-19 | E-038's numbers added to Section 11 (Step 9 real-only scores). |
 | 2026-12-19 | New page `site/milestones/index.html` (Section 3); the build fills it and the overview's milestone line from `docs/Site-Milestones.md`; card fields for the Notebooks button and the milestone line (Section 10); the page added to Section 11's checks. |
 | 2026-12-18 | Moved from the project root into `docs/` (`git mv`, history kept) with the Development Guide; the PC rebuild (Section 4) moved to `docs/Fallback-Guide.md`; Section 3 lists the new project documents; new Sections 12 (Emergency plan) and 13 (Restore tests); the owner is referred to by role. The recovery test now reads `docs/Disaster-Recovery.md` and checks that every standard document is in `docs/` and nowhere else. |

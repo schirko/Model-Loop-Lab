@@ -129,3 +129,13 @@ def test_overview_links_to_the_milestones_and_notebooks():
     notebooks = (SITE / "notebooks" / "index.html").read_text(encoding="utf-8")
     for nb in sorted((SITE.parent / "notebooks").glob("[0-9][0-9]_*.ipynb")):
         assert f"/scott/model-loop-lab/notebooks/{nb.stem}.html" in notebooks, f"list {nb.stem} on the notebooks page"
+
+
+def test_back_bar_links_to_the_milestones_page():
+    """The portfolio asks every project's back bar to link its milestones page (2026-12-20)."""
+    import build_site
+    assert '/scott/model-loop-lab/milestones/">Milestones</a>' in build_site.BACKBAR
+    for page in SITE.rglob("index.html"):
+        html = page.read_text(encoding="utf-8")
+        links = html[html.index('class="sx-links"'):html.index("</span>", html.index('class="sx-links"'))]
+        assert 'href="/scott/model-loop-lab/milestones/">Milestones</a>' in links, f"add Milestones to the back bar of {page}"

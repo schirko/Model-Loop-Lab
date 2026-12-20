@@ -210,6 +210,16 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-19: Milestones link in the back bar
+
+**Why:** the portfolio project asks every project's back bar (the dark strip at the top of each page) to link its milestones page.
+**Changed:**
+- the five source pages in `site/` and the build's `BACKBAR` (used on published notebooks and the findings page) now read Notebooks · Milestones · Code;
+- new test `test_back_bar_links_to_the_milestones_page`;
+- Site Plan and Users Manual updated.
+
+**Checked:** page and build tests pass in Claude's workspace.
+
 ### 2026-12-19: E-038 written up (Harmful, or just useless?)
 
 **Result:** the run on the PC (2026-12-18) shows the made-up plots never helped. At every share, the same real plots alone beat the real plots with made-up ones added:

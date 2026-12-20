@@ -65,7 +65,7 @@ BACKBAR = f"""<div class="sx-backbar">
     Portfolio
   </a>
   <span class="sx-crumb">{PROJECT_NAME}</span>
-  <span class="sx-links"><a href="/scott/{SLUG}/">Overview</a><a href="/scott/{SLUG}/notebooks/">Notebooks</a><a href="{REPO_URL}">Code</a></span>
+  <span class="sx-links"><a href="/scott/{SLUG}/">Overview</a><a href="/scott/{SLUG}/notebooks/">Notebooks</a><a href="/scott/{SLUG}/milestones/">Milestones</a><a href="{REPO_URL}">Code</a></span>
 </div>"""
 
 

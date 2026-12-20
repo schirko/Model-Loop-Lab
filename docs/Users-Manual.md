@@ -30,7 +30,7 @@ Nothing to sign up for, nothing to install, and nothing is collected from visito
 
 ### The menus
 
-- **The dark bar at the very top** belongs to the portfolio. "Portfolio" goes back to the owner's list of projects, and the links on the right open the Notebooks page and the code on GitHub.
+- **The dark bar at the very top** belongs to the portfolio. "Portfolio" goes back to the owner's list of projects, and the links on the right open the Notebooks page, the Milestones page (the project's plan) and the code on GitHub.
 - **The tabs under it** move between the project's four pages: Overview, The loop works, Where loops break, Notebooks. The current page is underlined in green.
 - On a phone the tabs are one row: swipe sideways to see them all.
 

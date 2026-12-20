@@ -26,7 +26,7 @@ schirko.com/scott/                      Portfolio (owned by the portfolio projec
 ```
 
 **Navigation:**
-- **Portfolio back bar** at the top of every page (from the portfolio's `backbar.css`). It has the "Portfolio" link, the crumb "Model Loop Lab", and links to Notebooks and the code on GitHub.
+- **Portfolio back bar** at the top of every page (from the portfolio's `backbar.css`). It has the "Portfolio" link, the crumb "Model Loop Lab", and links to Notebooks, Milestones (the plan page) and the code on GitHub.
 - **Project tabs** under it on the four main pages: the "Model Loop Lab" name (hidden on phones), then Overview · The loop works · Where loops break · Notebooks.
 - **Published notebooks and the findings page** have the back bar only. The build adds it (`add_portfolio_chrome()`).
 - The presentation's web page opens in a new tab.
