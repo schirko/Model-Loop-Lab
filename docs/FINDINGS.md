@@ -60,6 +60,7 @@ The improvement loop then reached **87.3%** after 20 generations, 10 points high
 | 16 | The damage was invisible to a simple check | Diversity 0.99–1.00 every generation | 04, Step 6 |
 | 17 | The rarest cover types fade first | Cottonwood/willow 47.8% → 8.7% | 04, Step 7 |
 | 18 | A quarter real data stops the slide; more real is always better | Generation 10: 10% real 72.3%, 25% 77.4%, 50% 81.0%, 75% 84.7% | 04, Step 8 |
+| 19 | The made-up plots never helped | Real plots alone 0.8 to 1.3 points higher at every share | 04, Step 9 |
 
 ## Notebook 01: Data and baseline
 
@@ -236,3 +237,11 @@ Generation 0 trains notebook 02's winner on the real plots. Each later generatio
 **Key numbers.** Accuracy at generation 1 → 10 with each share of real plots kept in every generation: 0% 71.62% → 64.36%; 10% 75.20% → 72.26%; 25% 77.76% → 77.44%; 50% 81.82% → 81.04%; 75% 84.70% → 84.74%. Real data alone: 87.26%.
 
 **What it means.** From about a quarter real data, the slide stopped: accuracy held flat after the first copy. But every share paid a price up front, in proportion to how much was made up (2.5 points at 75% real, 15.0 at 10%), and more real data was better all the way up. A quarter real data only matches the plain decision tree. Each share also means fewer real plots, so whether the made-up plots harm the model or simply add nothing is the next question to test: the same model trained on the real plots alone. [Notebook 04, Step 8; enhancement E-037]
+
+### Finding 19. The made-up plots never helped
+
+**Key numbers.** The same real plots alone (average of three random draws) against the same real plots with made-up ones added (average of generations 1 to 10): 10% real (1,500 plots) 74.36% vs 73.28%; 25% (3,750) 78.59% vs 77.64%; 50% (7,500) 83.03% vs 81.73%; 75% (11,250) 85.43% vs 84.59%. Each mixed average fell below the lowest of its three real-only draws.
+
+**What it means.** Adding made-up plots cost 0.8 to 1.3 points at every share: a small harm, but a consistent one. Most of the price in finding 18 was simply having fewer real plots (for a quarter real, 8.7 points from fewer plots and about one from the made-up ones). The generator can only copy, imperfectly, what it learned from the real plots, so it can't teach the model anything new. Keeping real data worked because the real data was still there, not because the made-up data helped.
+
+**What's next.** The four notebooks are complete; open ideas are in the project's task list. [Notebook 04, Step 9; enhancement E-038]

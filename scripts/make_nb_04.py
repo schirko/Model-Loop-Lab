@@ -32,7 +32,7 @@ The experiment, on the same forest plots:
 
 The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage, Step 8 tries other shares of real data, to find how little is enough, and Step 9 checks whether the made-up plots do harm or simply add nothing.
 
-**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on Scott's PC before Step 8 was added; Steps 8 and 9 add about 4 more minutes."""),
+**To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on the owner's PC before Step 8 was added; Steps 8 and 9 add about 4 more minutes."""),
 
     md("""## Step 1. Setup
 
@@ -370,10 +370,15 @@ plt.show()"""),
 One row per share: how many real plots it keeps, the real-only accuracy (average, lowest and highest of three random draws), the mixed run's average over generations 1 to 10 from Step 8, and the difference. A negative "made-up effect" means adding made-up plots made the model worse. In the chart, green bars are real plots only and amber bars the same real plots with made-up ones added. The table is saved as `results/collapse_real_only.csv`, the chart as `collapse_harmful.png`.
 
 ### What it means
-*Written from the real run.*
+* **The made-up plots did harm, a little, every time.** At every share, the model trained on the real plots alone beat the same real plots with made-up ones added, by 0.8 to 1.3 points (10% real: 74.36% vs 73.28%; 25%: 78.59% vs 77.64%; 50%: 83.03% vs 81.73%; 75%: 85.43% vs 84.59%).
+* **It isn't chance.** Each mixed run's average fell below even the *lowest* of its three real-only draws (for 25% real, 77.64% against a range of 77.76% to 79.14%).
+* **Most of Step 8's cost was simply having fewer real plots.** For 25% real, dropping from 15,000 real plots to 3,750 cost 8.7 points (87.26% to 78.59%); the 11,250 made-up plots added on top took off about one more. At the other shares, fewer real plots cost 12.9 points (10%), 4.2 (50%) and 1.8 (75%), and the made-up plots about one point each.
+* **So the made-up data added nothing it didn't take back.** The generator only knows what it learned from the real plots, and copies it imperfectly (Step 2's impossible plots), so it can't teach the model anything new; its mistakes cost about a point.
+* **That changes how to read the half-real safeguard.** Keeping real data in every generation worked because the real data was still there, not because the made-up data helped. Here, the best use of made-up plots was not to use them.
+* **What this run cannot say.** Three random draws per share, one kind of generator, one dataset. A better generator might add something; this one didn't.
 
 ### What's next and why
-The results go to the website: the collapse page and its real-data chart."""),
+Step 10 saves these real-only scores with the rest of the results, so the collapse page can show them beside the mixed runs."""),
 
     md("""## Step 10. Save the collapse results for the website
 
@@ -406,8 +411,9 @@ Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should li
 | Did the data get narrower? | No. Each feature kept its spread; what was lost is how features go together (Step 6) |
 | Who loses most? | The rarest cover types: Cottonwood/willow 47.8% to 8.7%, Aspen 51% to 26% (Step 7) |
 | How little real data is enough? | About a quarter stops the slide (flat at about 77%), but every share costs accuracy in proportion to how much is made up: 10% real ends at 72.3%, 75% real at 84.7% (Step 8) |
+| Do the made-up plots help at all? | No. The same real plots alone scored 0.8 to 1.3 points higher at every share; most of the cost of mixing comes from having fewer real plots (Step 9) |
 
-**The honest answer to "where do loops break?"** A loop that learns only from earlier models' output breaks quickly and quietly. The first copy lost 15.6 points; every later copy lost a little more; and a simple check of the data's variety saw nothing wrong. The rare cases went first. Keeping real data in every generation stopped the slide here, from about a quarter real data upward, but each made-up plot still diluted what the model knew. That is the practical lesson: a loop that improves models needs a steady supply of real data to stay honest, and more is better."""),
+**The honest answer to "where do loops break?"** A loop that learns only from earlier models' output breaks quickly and quietly. The first copy lost 15.6 points; every later copy lost a little more; and a simple check of the data's variety saw nothing wrong. The rare cases went first. Keeping real data in every generation stopped the slide here, from about a quarter real data upward, and the made-up plots never earned their place: the real plots alone did slightly better every time. That is the practical lesson: a loop that improves models needs a steady supply of real data to stay honest, and more is better."""),
 ]
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={

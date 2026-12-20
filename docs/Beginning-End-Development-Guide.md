@@ -210,6 +210,31 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-19: E-038 written up (Harmful, or just useless?)
+
+**Result:** the run on the PC (2026-12-18) shows the made-up plots never helped. At every share, the same real plots alone beat the real plots with made-up ones added:
+
+| Real share | Real plots only | With made-up plots |
+|---|---|---|
+| 10% | 74.36% | 73.28% |
+| 25% | 78.59% | 77.64% |
+| 50% | 83.03% | 81.73% |
+| 75% | 85.43% | 84.59% |
+
+Each mixed average is below the lowest of its three real-only draws. Most of Step 8's cost was simply having fewer real plots: for a quarter real, 8.7 points from fewer plots and about one from the made-up ones.
+
+**Written:**
+- Notebook 04, Step 9: "What it means" and "What's next" added to the executed notebook (markdown cells only; code cells checked unchanged, so the saved outputs stay valid) and to `scripts/make_nb_04.py`.
+- Notebook 04's summary gets a new row, and the closing paragraph is reworded. The intro now says "the owner's PC" (rule 13).
+- `docs/FINDINGS.md`: finding 19 and its row in the summary table.
+- The overview: a new key-findings card. The collapse page: a sentence in "How little real data is enough?". The notebook list: "Ten steps". Disaster-Recovery: Section 11 numbers.
+- Fixed while there:
+  - B-010: the overview's "More" list no longer mentions sample data;
+  - B-012: the collapse page's description no longer says the data loses variety.
+- E-038, B-010 and B-012 closed. The deck slide for finding 19 is E-056.
+
+**Checked:** every number in the notes was compared with the notebook's saved Step 9 output and `results/collapse_real_only.csv`, and the chart was opened.
+
 ### 2026-12-19: E-055 milestone line and plan page
 
 **Why:** the portfolio project now tells employers that every project runs on a written plan of milestones and that the data work is in notebooks. It asked each project page for a milestone line near the top, linked to a list of milestones, and for a notebook index (2026-12-20 request).
@@ -234,7 +259,7 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - the new tests and the existing build and page tests pass in Claude's workspace;
 - a build of the real `site/` with the real milestone file was opened at desktop and phone width.
 
-**Not yet published:** the next build waits for E-038's notes, so notebook 04's placeholders aren't published. The portfolio project is told when it is live.
+**Published:** with the E-038 build (same day).
 
 ### 2026-12-18: Project Documents Standard version 9 adopted
 

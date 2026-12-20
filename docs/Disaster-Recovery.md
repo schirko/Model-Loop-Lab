@@ -289,7 +289,7 @@ The card lives in `scott/index.html`, which this project never edits. To re-crea
 | Notebook 01 | Baseline decision tree 77.18% on held-out plots; 100% on training plots; 33 levels, 2,341 leaves; 1,141 wrong |
 | Notebook 02 | Best 87.26% (extra trees, 300 trees, depth limit 40, leaf size 1, feature share 1.0) from generation 3; 38 models trained |
 | Notebook 03 | Final best per seed (1, 2, 3, 4, 42): random guessing 86.52, 84.78, 85.28, 86.32, 87.20%; evolution loop 86.94, 87.20, 87.22, 87.10, 87.26% (seed 42 stopped at 38 models); Optuna 87.04, 87.20, 86.56, 86.44, 87.22% |
-| Notebook 04 | Accuracy generation 0 → 10: 87.26% → 64.36% (made-up data only), 81.04% (half real data kept); Step 8 generation 10 with 10% / 25% / 75% real: 72.26% / 77.44% / 84.74% |
+| Notebook 04 | Accuracy generation 0 → 10: 87.26% → 64.36% (made-up data only), 81.04% (half real data kept); Step 8 generation 10 with 10% / 25% / 75% real: 72.26% / 77.44% / 84.74%; Step 9 real plots alone (average of three draws) at 10% / 25% / 50% / 75%: 74.36% / 78.59% / 83.03% / 85.43% |
 
 ---
 
@@ -337,6 +337,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-19 | E-038's numbers added to Section 11 (Step 9 real-only scores). |
 | 2026-12-19 | New page `site/milestones/index.html` (Section 3); the build fills it and the overview's milestone line from `docs/Site-Milestones.md`; card fields for the Notebooks button and the milestone line (Section 10); the page added to Section 11's checks. |
 | 2026-12-18 | Moved from the project root into `docs/` (`git mv`, history kept) with the Development Guide; the PC rebuild (Section 4) moved to `docs/Fallback-Guide.md`; Section 3 lists the new project documents; new Sections 12 (Emergency plan) and 13 (Restore tests); the owner is referred to by role. The recovery test now reads `docs/Disaster-Recovery.md` and checks that every standard document is in `docs/` and nowhere else. |
 | 2026-12-10 | GitHub repo renamed `schirko/Model-Loop-Lab`: clone command keeps the local folder name `model-loop-lab`; card's Code URL updated. |
