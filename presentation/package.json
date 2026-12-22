@@ -9,5 +9,8 @@
     "@fontsource-variable/newsreader": "5.3.0",
     "@fontsource/public-sans": "5.3.0",
     "plotly.js-basic-dist-min": "2.35.3"
+  },
+  "overrides": {
+    "image-size": "2.4.0"
   }
 }

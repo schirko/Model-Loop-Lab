@@ -41,6 +41,13 @@ Every protection and check in the project: what could go wrong, what guards agai
 | **Plotly pinned by version** | The page loads a fixed file, `plotly.js/2.35.3/plotly-basic.min.js`, not "latest" | The chart pages in `site/` (The loop works, Where loops break); the overview uses saved PNG charts and loads no Plotly | Checked by reading the pages; local hosting is open item E-019 |
 | **Recovery document kept current** | A new file or a loose package fails the tests | `tests/test_recovery_docs.py` | Runs with the full suite |
 
+**Security alerts on the packages** (GitHub Dependabot, checked 2026-12-22):
+
+| Alert | Package (how it gets in) | What was done |
+|---|---|---|
+| #1 ICNS parser infinite loop; #2 JXL and HEIF parser infinite loops (High) | `image-size` 1.2.1, pulled in by pptxgenjs 4.0.1 (the newest pptxgenjs still asks for 1.x, and no fixed 1.x exists) | Overridden to `image-size` 2.4.0 in `presentation/package.json` ("overrides"), which fixes both. pptxgenjs never loads image-size (its code asks for a different module), and the deck only reads the project's own PNG charts, so the risk was never reachable; the override clears it anyway. Checked: `npm audit` finds 0 vulnerabilities, and a test deck with a chart image builds |
+| #3 ImageMath integer division and modulo crash (Moderate) | `pillow` 13.0.0, pulled in by matplotlib to save the notebook charts | No fixed release on PyPI yet (13.0.0 is the newest, checked 2026-12-22). Not reachable: the project never uses ImageMath and never opens TIFF files from outside; Pillow only writes its own charts. Raise the pin when a fixed release appears (open item E-059), rerun the notebooks and compare the numbers |
+
 **Not yet in place:**
 - **Subresource Integrity (SRI) hash on the Plotly script.** Without it, a changed CDN file would run unnoticed. Hosting the script locally (E-019) removes the need.
 - **A Content-Security-Policy.** This belongs to the portfolio's server. Disaster-Recovery, Section 7 notes that any policy must allow cdnjs and Google Fonts.
@@ -110,4 +117,5 @@ Run before every `git push` of this repo, and before each publish to the Schirko
 
 | Date | Change | How it was checked |
 |---|---|---|
+| 2026-12-22 | Dependabot alerts #1 to #3 handled: `image-size` overridden to 2.4.0; Pillow waits for a fixed release (E-059) | `npm audit` 0 vulnerabilities; a test deck built; PyPI checked for a newer Pillow |
 | 2026-12-18 | Created from the existing protections (build target check, portfolio guard, noindex, pinned packages, ignored files). Found B-011 (local paths in two published notebooks) while checking. | Every listed test exists in `tests/`; notebook outputs searched for paths and names |

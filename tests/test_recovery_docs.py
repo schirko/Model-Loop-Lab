@@ -66,6 +66,15 @@ def test_node_packages_are_pinned():
     assert (ROOT / "presentation" / "package-lock.json").exists()
 
 
+def test_node_overrides_are_pinned_and_documented():
+    """Security overrides (package.json "overrides") use exact versions and are explained in Security.md."""
+    overrides = json.loads((ROOT / "presentation" / "package.json").read_text(encoding="utf-8")).get("overrides", {})
+    security = (ROOT / "docs" / "Security.md").read_text(encoding="utf-8")
+    for name, version in overrides.items():
+        assert re.fullmatch(r"\d+\.\d+\.\d+", version), f"override {name}: pin an exact version"
+        assert f"`{name}` {version}" in security, f"explain the {name} override in docs/Security.md"
+
+
 def test_deck_needs_nothing_outside_the_project():
     deck = (ROOT / "presentation" / "build_deck.js").read_text(encoding="utf-8")
     assert "process.env" not in deck, "build_deck.js must not load code from outside the project"

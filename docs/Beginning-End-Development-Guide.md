@@ -210,6 +210,26 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-22: Security alerts from GitHub (Dependabot)
+
+**Why:** GitHub reported two high and one moderate alert on the repository's packages.
+**What they were and what was done:**
+- **#1 and #2, `image-size` (High):** infinite loops in its ICNS, JXL and HEIF readers. It comes in only through pptxgenjs, the deck builder, whose newest release still asks for the affected 1.x line. Fixed by an npm "override" holding `image-size` at 2.4.0 (`presentation/package.json`); the lock file was refreshed, and only `image-size` changed (its old helper `queue` dropped out). It was never reachable: pptxgenjs's code doesn't load image-size, and the deck reads only the project's own PNG charts.
+- **#3, Pillow (Moderate):** a crash in ImageMath division with a crafted TIFF. No fixed release exists yet (13.0.0 is the newest on PyPI). Not reachable: Pillow only saves the project's own charts. It is left pinned and recorded as open item E-059, to raise when a fix ships.
+
+**Changed:**
+- `presentation/package.json` and `presentation/package-lock.json`;
+- `docs/Security.md`, which gets a table of the alerts;
+- Disaster-Recovery;
+- new test `test_node_overrides_are_pinned_and_documented`.
+
+**Checked:**
+- `npm audit` finds 0 vulnerabilities;
+- a test deck with a chart image builds with the override;
+- the recovery tests pass.
+
+**On GitHub:** alerts #1 and #2 close by themselves after the push. Alert #3 is dismissed by the owner as "Vulnerable code is not actually used".
+
 ### 2026-12-19: Milestones link in the back bar
 
 **Why:** the portfolio project asks every project's back bar (the dark strip at the top of each page) to link its milestones page.

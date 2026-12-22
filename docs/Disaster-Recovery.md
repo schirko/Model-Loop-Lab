@@ -236,7 +236,7 @@ cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
 .venv\Scripts\python -m pip install -r requirements-presentation.txt; .venv\Scripts\python presentation\make_formats.py
 ```
 
-`npm ci` installs the exact Node packages in `presentation/package-lock.json` (pptxgenjs 4.0.1 and jszip 3.10.1 for the deck). `build_deck.js` writes `presentation/out/model-loop-lab-story.pptx` (35 slides); it reads `results/web/*.json` and the notebooks' chart PNGs in `results/web/images/` for slides 16 to 28, so the results must be present (they are committed). `theme.js` writes the deck's colors into it. `make_formats.py` turns that one file into every published format in `site/presentation/` and records slide count and sizes in `deck.json`, which a test checks against the overview page. Fonts are Cambria and Calibri, which come with Windows and Office.
+`npm ci` installs the exact Node packages in `presentation/package-lock.json` (pptxgenjs 4.0.1 and jszip 3.10.1 for the deck; `image-size` is held at 2.4.0 by an "overrides" entry in `package.json`, for a security fix, see `docs/Security.md`). `build_deck.js` writes `presentation/out/model-loop-lab-story.pptx` (35 slides); it reads `results/web/*.json` and the notebooks' chart PNGs in `results/web/images/` for slides 16 to 28, so the results must be present (they are committed). `theme.js` writes the deck's colors into it. `make_formats.py` turns that one file into every published format in `site/presentation/` and records slide count and sizes in `deck.json`, which a test checks against the overview page. Fonts are Cambria and Calibri, which come with Windows and Office.
 
 ---
 
@@ -337,6 +337,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-22 | `presentation/package.json` gains an override (`image-size` 2.4.0) for two security alerts; `package-lock.json` refreshed. |
 | 2026-12-19 | Every page's back bar links the milestones page (source pages and the build's `BACKBAR`). |
 | 2026-12-19 | E-038's numbers added to Section 11 (Step 9 real-only scores). |
 | 2026-12-19 | New page `site/milestones/index.html` (Section 3); the build fills it and the overview's milestone line from `docs/Site-Milestones.md`; card fields for the Notebooks button and the milestone line (Section 10); the page added to Section 11's checks. |
