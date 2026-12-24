@@ -260,7 +260,10 @@ E-019 now covers only the fonts.
 
 **Checked:** the build and page tests (39) and the recovery tests pass in Claude's workspace; both chart pages and the overview were opened in a browser with the local Plotly, with no script errors.
 
-**Live after the next build and publish:** Plotly from the site, the moved scripts and B-011.
+**Published and checked live (2026-12-24, commits 1e0e208 and e755b5b):**
+- On schirko.com, both chart pages load only the site's own scripts, and all their charts draw (2 and 4).
+- Notebooks 01 and 03 show no local paths.
+- B-011 closed; S17 Done (now 10 Done, 5 Partly).
 
 ### 2026-12-22: Security alerts from GitHub (Dependabot)
 

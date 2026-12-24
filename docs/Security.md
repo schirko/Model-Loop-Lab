@@ -93,7 +93,7 @@ If a secret is ever needed (for example for the optional live demo, E-018), it g
 **Personal details on public pages:**
 - The overview's byline and footer and the presentation's cover carry the owner's name on purpose: the portfolio exists to show employers the owner's work (E-040).
 - No email address, photo or phone number appears.
-- Two published notebooks showed local PC paths, including the Windows user folder, in warning messages. Fixed in code 2026-12-24 (B-011): the build leaves warnings out; live after the next build and publish.
+- Two published notebooks showed local PC paths, including the Windows user folder, in warning messages. Fixed 2026-12-24 (B-011): the build leaves warnings out; checked live the same day.
 
 **Data licence:** Forest Covertype is CC BY 4.0. The pages credit its source; adding the licence itself is open item E-053.
 
@@ -125,6 +125,7 @@ Run before every `git push` of this repo, and before each publish to the Schirko
 
 | Date | Change | How it was checked |
 |---|---|---|
+| 2026-12-24 | Published and checked live: Plotly from the site, no inline scripts, no local paths in notebooks 01 and 03; S17 Done, B-011 closed | Both chart pages and two notebook pages read on schirko.com in the browser pane |
 | 2026-12-24 | IntelliDec security checklist version 3 recorded (section below). Plotly served from the project's own files; inline scripts and handlers moved into `site/assets/`; warnings left out of published notebooks (B-011); local preview bound to 127.0.0.1; secret-pattern line added to the before-push check; Incident plan section added | `pip-audit` (Pillow only, E-059); git history scanned for secrets (27 commits, nothing found); fresh clone, locked packages, 98 tests passed; chart pages opened with no errors |
 | 2026-12-22 | Dependabot alerts #1 to #3 handled: `image-size` overridden to 2.4.0; Pillow waits for a fixed release (E-059) | `npm audit` 0 vulnerabilities; a test deck built; PyPI checked for a newer Pillow |
 | 2026-12-18 | Created from the existing protections (build target check, portfolio guard, noindex, pinned packages, ignored files). Found B-011 (local paths in two published notebooks) while checking. | Every listed test exists in `tests/`; notebook outputs searched for paths and names |
@@ -167,13 +168,13 @@ Recorded 2026-12-24.
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S10 | No injection | All with code that takes input | Doesn't apply | No code takes outside input: the build reads only the project's own notebooks, results and documents; no database, no `shell=True` (code searched 2026-12-24) | |
-| S11 | No cross-site scripting | Site | Partly | The project's pages have no inline scripts or handlers and no user input (see Controls: No inline scripts or handlers); charts fill the page only from the project's own JSON files. The published notebook pages still carry nbconvert's inline scripts, which a strict CSP on schirko.com would block | E-061 |
+| S11 | No cross-site scripting | Site | Partly | The project's pages have no inline scripts or handlers and no user input (see Controls: No inline scripts or handlers; live, checked on schirko.com 2026-12-24); charts fill the page only from the project's own JSON files. The published notebook pages still carry nbconvert's inline scripts, which a strict CSP on schirko.com would block | E-061 |
 | S12 | CSRF protection | Accounts | Doesn't apply | No forms and nothing that changes state | |
 | S13 | Safe file uploads | Uploads | Doesn't apply | No uploads | |
 | S14 | Outbound requests are fenced (SSRF) | All that fetch URLs | Doesn't apply | No server code fetches URLs; the pages fetch only their own `/scott/model-loop-lab/data/*.json` | |
 | S15 | No open redirects | Site | Doesn't apply | No redirects and no "next" parameters on any page | |
 | S16 | CORS is narrow | Site, Server | Shared (project: schirko.com) | See the Hosted by line; the pages make no cross-origin requests of their own | |
-| S17 | Errors fail safe | All with code | Partly | The build stops before writing anything if the target is wrong or the portfolio's files changed (see Controls: Build writes only to its own folder, Portfolio guard); a chart that can't load shows a plain message (`MLL.showError`). Fixed in code 2026-12-24, live after the next build and publish: published notebooks leave out warnings that named local folders (see Controls: Warnings left out of published notebooks) | B-011 |
+| S17 | Errors fail safe | All with code | Done | The build stops before writing anything if the target is wrong or the portfolio's files changed (see Controls: Build writes only to its own folder, Portfolio guard); a chart that can't load shows a plain message (`MLL.showError`). Published notebooks leave out warnings that named local folders (see Controls: Warnings left out of published notebooks): live, checked on schirko.com 2026-12-24 (notebooks 01 and 03 show no local paths) | |
 | S18 | Webhooks are verified | Payments | Doesn't apply | No payments or webhooks | |
 | S19 | Card data never touches our server | Payments | Doesn't apply | No payments | |
 
@@ -185,7 +186,7 @@ Recorded 2026-12-24.
 | S21 | Dependency scanning | All | Done | 2026-12-24: `pip-audit` on `requirements-lock.txt` finds one advisory, Pillow, with no fixed release; not reachable (Pillow only saves the project's own charts; ImageMath and outside TIFF files are never used), tracked as E-059. `npm audit`: 0 (2026-12-22, after the `image-size` override). GitHub Dependabot alerts are on (section 4 above) | |
 | S22 | Secure configuration, no defaults | All, Server | Shared (project: schirko.com) | See the Hosted by line. The project ships no server, debug mode or default accounts | |
 | S23 | Security headers | Site | Shared (project: schirko.com) | See the Hosted by line. The project's own part, pages that work under a strict policy, is S11 | |
-| S24 | Outside scripts kept few and pinned | Site | Partly | No outside scripts since 2026-12-24 (Plotly served from the site; see Controls: Plotly served from the project's own files), live after the next build and publish. One outside file remains: the Google Fonts stylesheet and fonts | E-019 |
+| S24 | Outside scripts kept few and pinned | Site | Partly | No outside scripts: Plotly is served from the site (see Controls: Plotly served from the project's own files); live, checked on schirko.com 2026-12-24 (both chart pages load only `/scott/model-loop-lab/assets/` scripts, and their charts draw). One outside file remains: the Google Fonts stylesheet and fonts | E-019 |
 
 ### E. Network, infrastructure and perimeter
 
