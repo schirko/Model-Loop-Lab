@@ -98,7 +98,7 @@ The full table, with the options considered and when to revisit each, is in the 
 - the Newsreader and Public Sans fonts (Google Fonts, SIL Open Font License);
 - Plotly (MIT licence).
 
-## 6. Rules for working on this app
+## 6. Rules for working on this project
 
 These are this project's own rules. They come from the owner's instructions and from bugs already met. A new session follows them from the first step.
 
@@ -113,4 +113,5 @@ These are this project's own rules. They come from the owner's instructions and 
 9. **Text-only notebook changes don't need a rerun.** Replace the markdown cells in the executed notebook and confirm the code cells are unchanged, so the saved outputs stay valid.
 10. **The repo is `schirko/Model-Loop-Lab`, the folder is `model-loop-lab`.** The site path, `SLUG` and `SITE_DIR` keep the lower-case name; only the GitHub links use the repo name (`REPO_URL` in the build).
 11. **Use Claude helper agents only when the owner says so.**
-12. **Documents** follow the IntelliDec Project Documents Standard. People are named by role ("the owner"). Items waiting on the owner start "Owner:". Suggestions about the standard start "Desk:".
+12. **No inline scripts and no outside scripts on the project's pages.** Every script is a file in `site/assets/`, so the pages work under a strict Content-Security-Policy on schirko.com (tested; security checklist S11, S24).
+13. **Documents** follow the IntelliDec Project Documents Standard. People are named by role ("the owner"). Items waiting on the owner start "Owner:". Suggestions about the standard start "Desk:".

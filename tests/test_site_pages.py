@@ -139,3 +139,19 @@ def test_back_bar_links_to_the_milestones_page():
         html = page.read_text(encoding="utf-8")
         links = html[html.index('class="sx-links"'):html.index("</span>", html.index('class="sx-links"'))]
         assert 'href="/scott/model-loop-lab/milestones/">Milestones</a>' in links, f"add Milestones to the back bar of {page}"
+
+
+def test_pages_load_no_outside_scripts_and_no_inline_script():
+    """Security S11 and S24: every script is the project's own file, so the pages work under a strict
+    Content-Security-Policy and nothing runs from another site. The offline presentation page is a
+    single self-contained download, so it is the one exception."""
+    import re
+    for page in SITE.rglob("*.html"):
+        if page.parent.name == "presentation":
+            continue
+        html = page.read_text(encoding="utf-8")
+        for tag in re.findall(r"<script\b[^>]*>", html):
+            src = re.search(r'src="([^"]+)"', tag)
+            assert src, f"inline <script> in {page}: move it into site/assets/"
+            assert src.group(1).startswith("/scott/model-loop-lab/assets/"), f"outside script {src.group(1)} in {page}"
+        assert not re.search(r"\son[a-z]+=\"", html), f"inline event handler in {page}"

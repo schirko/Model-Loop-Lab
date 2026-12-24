@@ -85,7 +85,7 @@ Every package is pinned; `requirements-lock.txt` holds all 74 packages of the wo
 
 | Service | What | Why |
 |---|---|---|
-| cdnjs | `plotly.js/2.35.3/plotly-basic.min.js` | Draws the charts (line and bar charts only, so the smaller "basic" bundle) |
+| Plotly (served from `site/assets/` since 2026-12-24; from cdnjs before) | `plotly-basic-2.35.3.min.js` | Draws the charts (line and bar charts only, so the smaller "basic" bundle) |
 | Google Fonts | Newsreader (headings), Public Sans (text) | Page typefaces; the pages fall back to system fonts if blocked |
 
 ### Data
@@ -196,6 +196,7 @@ One row per significant choice. Added 2026-12-18 under the IntelliDec Project Do
 | 2026-12-08 | A build guard that stops if any file directly in `scott/` changes | Relying on the rule alone | The portfolio project reported overwrites (B-009); a guard makes the rule enforceable | Never |
 | 2026-12-10 | Status files in the shared format, in `docs/` | Not recorded | IntelliDec Desk edits them only in that format | The Desk's format changes |
 | 2026-12-10 | Keep the folder, site path and `SLUG` as `model-loop-lab` after the repo rename | Renaming the folder too | The build's `SITE_DIR` check, every command and the live URL use the lower-case name | Never |
+| 2026-12-24 | Serve Plotly from the site (`site/assets/`) instead of cdnjs, and keep every page script in a file | Subresource Integrity on the cdnjs link (its hash couldn't be confirmed against the file from here); leaving it as it was | No script runs from another site, visitors' browsers no longer contact cdnjs, and the pages work under a strict Content-Security-Policy; the file comes from the npm package already pinned for the deck | A newer Plotly is wanted (copy the new file and rename it with the version) |
 | 2026-12-18 | All project documents in `docs/`; Disaster-Recovery's PC rebuild moved to the Fallback Guide | Keeping the two in the project root; keeping the steps in both documents | The standard's documents folder is `docs/`; one place for each set of steps | The standard changes |
 
 ---
@@ -209,6 +210,57 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every file Claude writes to the PC has its size confirmed there afterwards (B-007, B-008);
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
+
+### 2026-12-24: IntelliDec security checklist (version 3) and instructions version 15
+
+**Why:** two letters from IntelliDec Desk.
+- The security checklist letter (2026-12-22): work through the checklist's 53 items and record them in `Security.md`.
+- The instructions letter (2026-12-23): apply version 15 of the project instructions.
+
+**Security checklist recorded** (new section at the end of `docs/Security.md`; nothing before it removed):
+
+| Status | Count |
+|---|---|
+| Done | 9 |
+| Partly | 6 (S11, S17, S20, S24, S34, S46) |
+| Not yet | 0 |
+| Doesn't apply | 22 |
+| Shared | 16 |
+
+Most Shared items are schirko.com's, which serves the pages; a "Hosted by" line above the tables says so once.
+
+**Checked, not from memory (2026-12-24):**
+- `pip-audit` on `requirements-lock.txt`: only Pillow, with no fixed release (E-059).
+- Every pin compared with the latest release (E-060).
+- The git history scanned for secrets with the checklist's two pattern searches: 27 commits, nothing found.
+- A fresh clone with the locked packages ran the full suite: 98 passed (restore test part 1, Disaster-Recovery Section 13).
+- Every page's scripts listed; the four real notebooks searched for local paths after the new filter.
+
+**Fixed during the review:**
+- **Plotly served from the site.** `site/assets/plotly-basic-2.35.3.min.js` is copied from the pinned npm package, so no script loads from cdnjs (S24; Decisions row).
+- **No inline scripts or handlers on the project's pages.** The chart code moved into `site/assets/loop.js` and `collapse.js`, and the overview's 14 image `onerror` handlers into `figures.js` (S11). New test: `test_pages_load_no_outside_scripts_and_no_inline_script`.
+- **B-011:** published notebooks leave out library warnings, which named local folders. Done by `without_warnings()` in `scripts/build_site.py`, with a new test, `test_published_notebooks_leave_out_warning_messages`.
+- **The local preview server** now binds to 127.0.0.1 (S53). It listened on every network address before.
+- **Before-push check:** gained the secret-pattern line (S45).
+- **Incident plan:** a one-line section pointing to Disaster-Recovery Section 12 (S37).
+
+**New open items:**
+- E-060: monthly package review;
+- E-061: inline scripts in the published notebook pages;
+- E-062 (Owner): confirm the repository's deploy keys and tokens.
+
+E-019 now covers only the fonts.
+
+**Instructions version 15 applied:**
+- `docs/Site-Milestones.md` records `Instructions: 15` and `Security checklist: 3`.
+- `Enhancements-and-Bugs.md`: the Closed table gains a Closed date column, filled from each row's own date; every row had one.
+- Disaster-Recovery Section 7 links to the shared server document (`Shared-Infrastructure-Recovery.md`) for the VPS and Coolify.
+- The Learning Guide's rules section is renamed "Rules for working on this project".
+- Nothing else in version 15 changes this project: it has no artifacts, Claude Docs, proxy login, admin address or container.
+
+**Checked:** the build and page tests (39) and the recovery tests pass in Claude's workspace; both chart pages and the overview were opened in a browser with the local Plotly, with no script errors.
+
+**Live after the next build and publish:** Plotly from the site, the moved scripts and B-011.
 
 ### 2026-12-22: Security alerts from GitHub (Dependabot)
 
@@ -298,7 +350,7 @@ Each mixed average is below the lowest of its three real-only draws. Most of Ste
 **Moved with `git mv`, history kept:** `Beginning-End-Development-Guide.md` and `Disaster-Recovery.md`, from the project root into `docs/`. Links updated in `README.md`, `docs/Site-Milestones.md`, `docs/Enhancements-and-Bugs.md` and Disaster-Recovery itself, and in the comments of `presentation/build_deck.js` and `presentation/make_formats.py`. `tests/test_recovery_docs.py` now reads `docs/Disaster-Recovery.md`, and a new test (`test_project_documents_live_in_docs_only`) checks that every standard document exists in `docs/`, is listed in Disaster-Recovery Section 3, and has no copy left in the root (suite 90).
 **New documents in `docs/`:**
 - `Project-Brief.md`;
-- `Learning-Guide.md`, with "Rules for working on this app" and a list of the extra files (FINDINGS.md, PRESENTATION_PLAN.md, the notebook generators);
+- `Learning-Guide.md`, with "Rules for working on this app" (renamed "Rules for working on this project" on 2026-12-24) and a list of the extra files (FINDINGS.md, PRESENTATION_PLAN.md, the notebook generators);
 - `Security.md`;
 - `Fallback-Guide.md` (Disaster-Recovery's Section 4 moved there; Section 4 now links to it);
 - `Training-Guide.md`, with Upkeep;

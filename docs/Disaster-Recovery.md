@@ -112,6 +112,9 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `site/milestones/index.html` | The plan: every milestone with its status and done date; the build fills the table from `docs/Site-Milestones.md` |
 | `site/assets/site.css` | Page styles (never styles the portfolio's `.sx-` classes) |
 | `site/assets/charts.js` | Shared chart helpers (`MLL.*`) |
+| `site/assets/loop.js`, `site/assets/collapse.js` | The charts and table of The loop works and Where loops break (moved out of the pages 2026-12-24) |
+| `site/assets/figures.js` | Hides an overview chart's figure if its image is missing |
+| `site/assets/plotly-basic-2.35.3.min.js` | Plotly 2.35.3 (basic bundle, MIT licence), copied from the pinned npm package `plotly.js-basic-dist-min`; served with the site instead of from cdnjs since 2026-12-24 |
 | `site/data/*.json` | Sample chart data, replaced at build time by `results/web/*.json` |
 | `site/presentation/*` | Published deck: `.pptx`, `.pdf`, `.html`, slides `.zip`, `cover.png`, `deck.json` |
 
@@ -169,7 +172,7 @@ The website is static files: HTML, CSS, JavaScript, JSON data and PNG images. Th
 3. Preview locally (optional): serve the Schirko folder so `/scott/...` paths resolve, then open http://localhost:8000/scott/model-loop-lab/.
    ```powershell
    cd B:\Development\Python\Schirko
-   B:\Development\Python\model-loop-lab\.venv\Scripts\python -m http.server 8000
+   B:\Development\Python\model-loop-lab\.venv\Scripts\python -m http.server 8000 --bind 127.0.0.1
    ```
 4. Commit and push the Schirko repo. Only this project's two paths, never `scott/index.html` or `styles.css`:
    ```powershell
@@ -211,12 +214,14 @@ Every random step uses seed 42 (and seeds 1 to 4 in the race), so the same packa
 
 ## 7. What the VPS must provide for this project
 
+The server itself (the VPS, Coolify, the firewall, server backups and the GitHub account) is shared by every site and recovered once: `B:\Development\Python\IntelliDec-Desk\docs\Shared-Infrastructure-Recovery.md`. This section covers only what this project needs from it.
+
 The VPS, Coolify and the portfolio site's deployment belong to the portfolio project. For this project to work there, the deployed schirko.com must:
 
 - serve the Schirko repo's `scott/` folder as static files at `https://schirko.com/scott/`, including `scott/model-loop-lab/` and all its subfolders, with `index.html` served for folder URLs (`/scott/model-loop-lab/loop/`);
 - serve `.json`, `.png`, `.css`, `.js`, `.html`, `.pdf`, `.pptx` and `.zip` with their normal content types (the presentation downloads use the last four);
 - serve the portfolio's shared files these pages link to: `/scott/backbar.css` and the favicons in `/scott/`;
-- allow the pages to load Plotly from `cdnjs.cloudflare.com` and fonts from Google Fonts (no Content-Security-Policy blocking them).
+- allow the pages to load fonts from Google Fonts (a Content-Security-Policy must allow `fonts.googleapis.com` and `fonts.gstatic.com`). Every script is served from the site itself, with no inline scripts on the project's own pages; the published notebook pages still have nbconvert's inline scripts (E-061).
 
 Nothing else: no environment variables, database, background jobs, server code or extra ports. The optional live demo (M7, E-018) would add a small server process; it is not built, and this section will describe its setup if it ever is.
 
@@ -320,7 +325,7 @@ The server, Coolify, the domain and the portfolio's shared files belong to the p
 | Domain and DNS for schirko.com | The owner (registrar not recorded in this project) |
 | The code and repo | GitHub (`schirko/Model-Loop-Lab`); the owner's local backups |
 | The data | UCI Machine Learning Repository (Covertype), scikit-learn's dataset mirror |
-| Plotly script, fonts | cdnjs, Google Fonts (no contact needed: wait, or host locally, E-019) |
+| Fonts | Google Fonts (no contact needed: wait, or host locally, E-019). Plotly is served from the site itself since 2026-12-24 |
 
 ## 13. Restore tests
 
@@ -329,7 +334,8 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 | Date | What was restored | Result |
 |---|---|---|
 | 2026-11-19 | The whole project folder moved from `B:\_Dev\Python` to `B:\Development\Python`; every path updated and `.venv` rebuilt where it still pointed at the old folder (recorded in the Development Guide, 2026-11-19) | The project carried on from the new folder. Not a planned test, and before this document existed; no test result was recorded |
-| — | First planned restore test from a fresh clone | Not yet done: open item E-050 (Owner) |
+| 2026-12-24 | Part 1 of a rebuild: a fresh clone of `schirko/Model-Loop-Lab` (27 commits) in Claude's workspace, a new virtual environment from `requirements-lock.txt` (Python 3.13, not 3.14.7) | The full test suite: 98 passed |
+| — | Part 2: a full rebuild on the owner's PC from a fresh clone (data downloaded again, notebooks run, numbers compared with Section 11) | Not yet done: open item E-050 (Owner) |
 
 ---
 
@@ -337,6 +343,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Plotly served from `site/assets/` (Section 3, Section 7, Section 12 contacts); new chart scripts `loop.js`, `collapse.js`, `figures.js`; Section 7 links to the shared server document; preview command binds to 127.0.0.1 (Section 5); restore test part 1 (Section 13). |
 | 2026-12-22 | `presentation/package.json` gains an override (`image-size` 2.4.0) for two security alerts; `package-lock.json` refreshed. |
 | 2026-12-19 | Every page's back bar links the milestones page (source pages and the build's `BACKBAR`). |
 | 2026-12-19 | E-038's numbers added to Section 11 (Step 9 real-only scores). |

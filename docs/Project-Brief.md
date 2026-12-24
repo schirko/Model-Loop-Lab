@@ -89,7 +89,7 @@ The standard asks for competitors. A portfolio project has no market, so this se
 |---|---|---|
 | scikit-learn's Covertype download (original: UCI Machine Learning Repository, CC BY 4.0) | The data | Disaster-Recovery, Section 6 says how to load it from UCI instead |
 | PyPI and npm | Installing the pinned packages | Versions are pinned and locked; a removed version would need an upgrade and a rerun |
-| cdnjs (Plotly 2.35.3) and Google Fonts | Charts and typefaces on the live pages | Fonts fall back to system fonts; local hosting is open item E-019 |
+| Google Fonts (Plotly 2.35.3 came from cdnjs until 2026-12-24; it is now served with the site) | Typefaces on the live pages | Fonts fall back to system fonts; local hosting is open item E-019 |
 | The portfolio project and its server | Serving the site, the card and its text | Card changes go to the owner as text; Disaster-Recovery, Section 7 lists what the server must provide |
 | GitHub (`schirko/Model-Loop-Lab`) | The code, and the card's Code link | The local folder and the owner's backups hold everything |
 | Owner: goals and measures | Section 3 | Open item E-046 |

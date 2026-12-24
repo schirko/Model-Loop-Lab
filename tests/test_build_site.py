@@ -206,3 +206,24 @@ def test_the_real_milestone_file_reads_cleanly():
     assert all(r["status"] in {"Planned", "In Progress", "Blocked", "Done", "Parked"} for r in rows)
     assert all("[" not in r["name"] for r in rows)
     assert all(r["done"] for r in rows if r["status"] == "Done"), "every Done milestone needs a done date"
+
+
+def test_published_notebooks_leave_out_warning_messages(tmp_path):
+    """B-011: warnings name local folders on the PC, so the published page drops them; real output stays."""
+    import nbformat
+    nb = nbformat.v4.new_notebook()
+    cell = nbformat.v4.new_code_cell("x = 1")
+    cell.outputs = [
+        nbformat.v4.new_output("stream", name="stderr",
+                               text="C:\\Users\\someone\\lib\\site.py:12: FutureWarning: this will change\n"),
+        nbformat.v4.new_output("stream", name="stdout", text="Accuracy 87.26%\n"),
+    ]
+    nb.cells = [cell]
+    nbs = tmp_path / "notebooks"
+    nbs.mkdir()
+    nbformat.write(nb, str(nbs / "09_example.ipynb"))
+    site = tmp_path / "site"
+    assert build_site.publish_notebooks(site, nbs) == ["09_example"]
+    page = (site / "notebooks" / "09_example.html").read_text(encoding="utf-8")
+    assert "Accuracy 87.26%" in page
+    assert "FutureWarning" not in page and "someone" not in page

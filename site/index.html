@@ -59,7 +59,7 @@
     </ul>
 
     <figure class="mll-figure mll-panel">
-      <img src="/scott/model-loop-lab/images/baseline_scores.png" alt="Bar chart: always guessing Lodgepole pine scores 48.8%, a plain decision tree scores 77.2% on held-out plots and 100% on its own training plots." onerror="this.closest('figure').hidden=true">
+      <img src="/scott/model-loop-lab/images/baseline_scores.png" alt="Bar chart: always guessing Lodgepole pine scores 48.8%, a plain decision tree scores 77.2% on held-out plots and 100% on its own training plots." data-hide-missing>
       <figcaption>The starting point. A plain decision tree beats guessing by 28 points, but it scores 100% on the plots it learned from and 77.2% on plots it never saw: it memorized. Closing that gap is the loop's first job.</figcaption>
     </figure>
   </header>
@@ -99,55 +99,55 @@
 
     <div class="mll-figgrid">
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/cover_types.png" alt="Horizontal bar chart of the seven cover types' share of all plots: Lodgepole pine 48.8%, Spruce/fir 36.5%, then five small types." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/cover_types.png" alt="Horizontal bar chart of the seven cover types' share of all plots: Lodgepole pine 48.8%, Spruce/fir 36.5%, then five small types." data-hide-missing>
         <figcaption>Two cover types make up 85% of the forest. Cottonwood/willow is under half a percent.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/cover_type_recall.png" alt="Horizontal bar chart of the share of each cover type the plain tree found, from Lodgepole pine at 80% down to Aspen at 44%." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/cover_type_recall.png" alt="Horizontal bar chart of the share of each cover type the plain tree found, from Lodgepole pine at 80% down to Aspen at 44%." data-hide-missing>
         <figcaption>The share of each cover type the plain tree found. Amber bars are more than 5 points below its overall 77.2%.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/elevation_by_type.png" alt="Box plot of elevation for each cover type, forming a ladder from Cottonwood/willow at the lowest elevations to Krummholz at treeline, with neighboring types overlapping." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/elevation_by_type.png" alt="Box plot of elevation for each cover type, forming a ladder from Cottonwood/willow at the lowest elevations to Krummholz at treeline, with neighboring types overlapping." data-hide-missing>
         <figcaption>Cover types form a ladder up the mountain. Where neighbors' elevation ranges overlap, elevation alone can't tell them apart.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/confusion.png" alt="Seven by seven grid showing, for each real cover type, the share of plots the tree gave each answer. The darkest off-diagonal squares are Spruce/fir and Lodgepole pine confused with each other and Aspen called Lodgepole pine." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/confusion.png" alt="Seven by seven grid showing, for each real cover type, the share of plots the tree gave each answer. The darkest off-diagonal squares are Spruce/fir and Lodgepole pine confused with each other and Aspen called Lodgepole pine." data-hide-missing>
         <figcaption>Read across a row: for the plots that really are that cover type, the share the tree gave each answer. The diagonal is right answers; the dark squares off it are neighbors being mixed up.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/evolution_generations.png" alt="Line chart over 20 generations: the best model starts at 87.2% and is flat at 87.3% from generation 3; the median model climbs from 74% to about 87% by generation 4; the dashed baseline sits at 77.2%." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/evolution_generations.png" alt="Line chart over 20 generations: the best model starts at 87.2% and is flat at 87.3% from generation 3; the median model climbs from 74% to about 87% by generation 4; the dashed baseline sits at 77.2%." data-hide-missing>
         <figcaption>The loop, generation by generation. The best model (green) was already near its peak in generation 1 and flat from generation 3; the median (gray) caught up by generation 4. The pale band runs from each generation's worst model to its best.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/winning_settings.png" alt="Dot chart of every model the loop trained, in three rows by model type. Extra trees cluster around 87%, random forests spread from 71% to 85%, decision trees all sit at or below the 77.2% baseline." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/winning_settings.png" alt="Dot chart of every model the loop trained, in three rows by model type. Extra trees cluster around 87%, random forests spread from 71% to 85%, decision trees all sit at or below the 77.2% baseline." data-hide-missing>
         <figcaption>Every model the loop trained, by type. The green dot is the winner; the dashed line is the 77.2% baseline. Extra trees cluster at the top.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/winner_vs_baseline.png" alt="Dot chart comparing the share of each cover type found by the plain tree and by the loop's winner. The winner is higher for six types, most for Douglas-fir (+26 points), and lower for Cottonwood/willow (-17 points)." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/winner_vs_baseline.png" alt="Dot chart comparing the share of each cover type found by the plain tree and by the loop's winner. The winner is higher for six types, most for Douglas-fir (+26 points), and lower for Cottonwood/willow (-17 points)." data-hide-missing>
         <figcaption>Plain tree (gray) against the loop's winner (green), cover type by cover type. Big gains on the common trees and Douglas-fir; Aspen still near half; Cottonwood/willow, with only 23 plots, went down.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/train_vs_heldout.png" alt="Dot chart of training and held-out accuracy. The plain tree scores 100% and 77.2%, a 22.8-point gap; the winner scores 100% and 87.3%, a 12.7-point gap." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/train_vs_heldout.png" alt="Dot chart of training and held-out accuracy. The plain tree scores 100% and 77.2%, a 22.8-point gap; the winner scores 100% and 87.3%, a 12.7-point gap." data-hide-missing>
         <figcaption>Both models score 100% on the plots they learned from. The winner's gap to new plots is about half the plain tree's.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/race_finals.png" alt="Dot chart of the final best score of each of five runs for three search methods. The evolution loop's five runs cluster between 86.9% and 87.3%; Optuna's spread from 86.4% to 87.2%; random guessing's from 84.8% to 87.2%." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/race_finals.png" alt="Dot chart of the final best score of each of five runs for three search methods. The evolution loop's five runs cluster between 86.9% and 87.3%; Optuna's spread from 86.4% to 87.2%; random guessing's from 84.8% to 87.2%." data-hide-missing>
         <figcaption>The search race: each dot is one run's final best score, the short bar each method's middle run. The loop's runs are the tightest and highest.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/race_curves.png" alt="Step chart of best accuracy so far against models tried, for three methods. Random guessing jumps ahead around model 17 and stays flat; the loop passes it by model 30 and ends highest at 87.2%; Optuna starts slowest and ends at 87.0%." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/race_curves.png" alt="Step chart of best accuracy so far against models tried, for three methods. Random guessing jumps ahead around model 17 and stays flat; the loop passes it by model 30 and ends highest at 87.2%; Optuna starts slowest and ends at 87.0%." data-hide-missing>
         <figcaption>Best score so far, model by model (thick lines: the middle of five runs). Random guessing leads early and stalls; the loop climbs past it.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/collapse_accuracy.png" alt="Line chart over ten generations. With made-up data only, accuracy on real plots falls from 87.3% to 71.6% at generation 1 and to 64.4% by generation 10, below the 77.2% baseline. With half real data, it drops to about 82% and stays flat." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/collapse_accuracy.png" alt="Line chart over ten generations. With made-up data only, accuracy on real plots falls from 87.3% to 71.6% at generation 1 and to 64.4% by generation 10, below the 77.2% baseline. With half real data, it drops to about 82% and stays flat." data-hide-missing>
         <figcaption>Model collapse: accuracy on real plots when each generation learns from the last one's made-up data (amber), and when half the data stays real (green).</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/collapse_recall.png" alt="Dot chart of each cover type's share found at generation 0 and after ten generations. Every type falls with made-up data only, most of all Cottonwood/willow (48% to 9%), Douglas-fir and Aspen; half real data keeps most types near their starting level." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/collapse_recall.png" alt="Dot chart of each cover type's share found at generation 0 and after ten generations. Every type falls with made-up data only, most of all Cottonwood/willow (48% to 9%), Douglas-fir and Aspen; half real data keeps most types near their starting level." data-hide-missing>
         <figcaption>Which cover types fade after ten generations of made-up data (amber) against the start (gray) and half real data (green diamond). The rare types fall furthest.</figcaption>
       </figure>
       <figure class="mll-figure">
-        <img src="/scott/model-loop-lab/images/collapse_real_share.png" alt="Line chart over ten generations for five shares of real data kept in every generation. With none, accuracy slides to 64.4%; with 10% it slides to 72.3%; with 25%, 50% and 75% it holds flat at about 77%, 81% and 85%." onerror="this.closest('figure').hidden=true">
+        <img src="/scott/model-loop-lab/images/collapse_real_share.png" alt="Line chart over ten generations for five shares of real data kept in every generation. With none, accuracy slides to 64.4%; with 10% it slides to 72.3%; with 25%, 50% and 75% it holds flat at about 77%, 81% and 85%." data-hide-missing>
         <figcaption>How little real data is enough? Amber keeps none; darker greens keep more. From a quarter real data the slide stops, but each line sits lower the more of its data is made up.</figcaption>
       </figure>
     </div>
@@ -260,5 +260,6 @@
     <p>Model Loop Lab by Scott Schirkofsky. Part of my <a href="/scott/">project portfolio</a>.</p>
   </div>
 </footer>
+<script src="/scott/model-loop-lab/assets/figures.js"></script>
 </body>
 </html>

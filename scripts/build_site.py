@@ -121,6 +121,26 @@ def has_outputs(notebook_path: Path) -> bool:
     return any(c.get("outputs") for c in nb.get("cells", []) if c.get("cell_type") == "code")
 
 
+def without_warnings(nb_path: Path):
+    """The notebook with warning-only messages removed from its outputs (B-011).
+
+    Library warnings print to stderr and can name local folders on the PC (the
+    Windows user folder, the project's .venv). They say nothing about the
+    results, so the published page leaves them out; the notebook file itself
+    keeps them. Ordinary printed output (stdout) and errors are kept.
+    """
+    import nbformat
+
+    nb = nbformat.read(str(nb_path), as_version=4)
+    for cell in nb.cells:
+        if cell.get("cell_type") != "code":
+            continue
+        cell.outputs = [o for o in cell.get("outputs", [])
+                        if not (o.get("output_type") == "stream" and o.get("name") == "stderr"
+                                and "Warning" in "".join(o.get("text", "")))]
+    return nb
+
+
 def publish_notebooks(site_dir: Path, notebooks: Path = NOTEBOOKS) -> list[str]:
     """Turn every run notebook into a web page in site_dir/notebooks/.
 
@@ -136,7 +156,7 @@ def publish_notebooks(site_dir: Path, notebooks: Path = NOTEBOOKS) -> list[str]:
     for nb_path in sorted(notebooks.glob("[0-9][0-9]_*.ipynb")):
         if not has_outputs(nb_path):
             continue
-        body, _ = exporter.from_filename(str(nb_path))
+        body, _ = exporter.from_notebook_node(without_warnings(nb_path))
         (out_dir / f"{nb_path.stem}.html").write_text(add_portfolio_chrome(body), encoding="utf-8")
         published.append(nb_path.stem)
     return published

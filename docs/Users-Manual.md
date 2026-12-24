@@ -85,7 +85,7 @@ The site follows your device's light or dark setting.
 
 | What you see | What to do |
 |---|---|
-| A chart area is blank on The loop works or Where loops break | The charts need a script from cdnjs.cloudflare.com. Reload the page; if a work network, ad blocker or privacy extension blocks that site, allow it or try another browser. The Overview's charts are images and always show |
+| A chart area is blank on The loop works or Where loops break | Reload the page. The charts need JavaScript, so check it isn't turned off or blocked by an extension. The Overview's charts are images and always show |
 | Headings look like a plain font | Google Fonts is blocked or slow. The page still works with a standard font |
 | A download doesn't start | Right-click the link and choose "Save link as". The offline web page (7.3 MB) can take a moment on a slow connection |
 | The presentation's web page shows only text | Open the downloaded file in a browser (Chrome, Edge, Firefox or Safari), not in a text editor |

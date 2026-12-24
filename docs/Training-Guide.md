@@ -93,10 +93,10 @@ It should list `baseline.json`, `collapse.json`, `evolution.json` and `search_co
 
 ```powershell
 cd B:\Development\Python\Schirko
-B:\Development\Python\model-loop-lab\.venv\Scripts\python -m http.server 8000
+B:\Development\Python\model-loop-lab\.venv\Scripts\python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://localhost:8000/scott/model-loop-lab/ and click through the four pages, the notebooks and the findings. Stop the server with Ctrl+C.
+Open http://127.0.0.1:8000/scott/model-loop-lab/ and click through the four pages, the notebooks and the findings. Stop the server with Ctrl+C.
 
 ## 5. Commit and publish
 
@@ -150,7 +150,7 @@ Each one done is logged in the Development Guide's change log.
 | How often | Job | How |
 |---|---|---|
 | **Monthly** | Check the live site | Open the overview, one experiment page, one notebook page and the presentation; charts draw, no "Sample data" tags |
-| Monthly | Check outside services | The pages still load Plotly from cdnjs and the Google fonts (charts appear, headings use Newsreader); the data download still works (`fetch_covtype` in a fresh `data/` folder, or note it in the restore test) |
+| Monthly | Check outside services | The charts appear (Plotly is served from the site) and the Google fonts load (headings use Newsreader); the data download still works (`fetch_covtype` in a fresh `data/` folder, or note it in the restore test) |
 | Monthly | Security updates | Packages are pinned on purpose, so results stay repeatable. Check for security advisories on the pinned packages (GitHub's Dependabot alerts on the repo, or `pip list --outdated`); upgrade only for a security fix, then rerun the notebooks and compare numbers |
 | Monthly | Backup check | The repo on GitHub matches the PC (`git status` clean, `git log origin/master -1`); the owner's local backup includes the project folder |
 | **Quarterly** | Restore test | Clone into a temporary folder, follow the Fallback Guide, run the tests and a build into a temporary `...\scott\model-loop-lab` folder; log it in Disaster-Recovery, Section 13 (first one: E-050) |
