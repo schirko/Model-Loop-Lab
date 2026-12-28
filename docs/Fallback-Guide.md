@@ -18,6 +18,7 @@ From a new or restored PC to a running project: the code, the Python environment
 | Node.js | 22 LTS | Presentation and card screenshot only | nodejs.org |
 | LibreOffice | 24.2 or later | Presentation PDF only | libreoffice.org; add `C:\Program Files\LibreOffice\program` to PATH |
 | Poppler (`pdftoppm`) | 24.02 or later | Presentation slide images only | "Poppler for Windows" release; add its `Library\bin` to PATH |
+| gitleaks | 8.30.1 or later | The secrets check that runs on every commit (coding baseline) | `winget install Gitleaks.Gitleaks`; check `gitleaks version` in a new terminal |
 
 Only Python, Git and PyCharm are needed to run the notebooks, the tests and the site build. The presentation tools are covered in Disaster-Recovery, Sections 8 and 9.
 
@@ -47,6 +48,15 @@ py -3.14 -m venv .venv
 
 - `requirements-lock.txt` gives the exact versions the published results were made with (74 packages). `requirements.txt` (the direct packages, pinned) also works.
 - **Always call `.venv\Scripts\python` by its path.** On this PC a plain `python` can run another project's environment (bug B-006).
+
+Then the development tools and the checks git runs by itself (IntelliDec coding baseline; gitleaks must be installed first, section 1):
+
+```powershell
+cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt; .venv\Scripts\python.exe -m pre_commit install
+```
+
+From then on every commit runs Ruff, gitleaks and the notebook check, and every push runs the tests (Training Guide, section 3a).
 
 ## 4. Create the settings file
 

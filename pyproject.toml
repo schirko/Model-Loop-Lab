@@ -1,0 +1,29 @@
+# Model Loop Lab: tool settings. Tests are configured in pytest.ini.
+# The [tool.ruff] and [tool.intellidec.baseline] sections are IntelliDec's coding baseline
+# (IntelliDec Desk, Coding-Baseline.md, docs standard 3.20), adopted 2026-12-27.
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"          # the project runs on Python 3.14.7
+
+[tool.ruff.lint]
+select = ["F", "E722", "B", "BLE", "S", "PERF", "SIM", "C4", "UP", "RET", "PIE", "I", "T20", "ERA", "NPY"]
+ignore = ["S101"]                 # assert in tests is how pytest works
+unfixable = ["ERA001"]            # never delete a comment automatically
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**" = ["S", "T20", "ERA", "B905", "BLE001"]   # exploratory work: print and scratch code are normal;
+# B905: zip() pairs chart labels with values of the same length; BLE001: notebook 03 Step 2 catches the budget
+# error on purpose to show it, and the notebooks are only re-run, never imported
+"src/evolve.py" = ["S311"]             # random.Random(seed) drives the evolution method, not security
+"src/race.py" = ["S311"]               # the same: seeded random search for the race
+"scripts/**" = ["T20"]                 # command-line scripts report with print
+"presentation/**" = ["T20"]            # make_formats.py is a command-line script that reports with print
+"tests/**" = ["T20", "S311"]           # tests build seeded random settings, not secrets
+"baseline/**" = ["T20", "S603"]        # the baseline's own scripts report with print and run pytest
+
+[tool.intellidec.baseline]
+no_rerun = [                           # notebooks the monthly re-run skips, each with its reason
+]
+# None skipped: all four notebooks re-run from the public Covertype data on the owner's PC
+# (notebook 03, the longest, takes about 16 minutes; the re-run allows 30 minutes per cell).

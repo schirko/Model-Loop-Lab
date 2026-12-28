@@ -1,0 +1,10 @@
+# Development tools only (IntelliDec coding baseline, adopted 2026-12-27). Not needed to run the notebooks or build the site.
+# Install: .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+# Versions current on 2026-12-25 (Coding-Baseline.md); pytest, nbformat, nbclient and ipykernel match requirements-lock.txt.
+ruff==0.17.8
+pre-commit==4.7.0
+pip-audit==2.10.1
+pytest==9.2.0
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0

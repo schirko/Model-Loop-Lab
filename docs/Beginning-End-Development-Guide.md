@@ -196,6 +196,7 @@ One row per significant choice. Added 2026-12-18 under the IntelliDec Project Do
 | 2026-12-08 | A build guard that stops if any file directly in `scott/` changes | Relying on the rule alone | The portfolio project reported overwrites (B-009); a guard makes the rule enforceable | Never |
 | 2026-12-10 | Status files in the shared format, in `docs/` | Not recorded | IntelliDec Desk edits them only in that format | The Desk's format changes |
 | 2026-12-10 | Keep the folder, site path and `SLUG` as `model-loop-lab` after the repo rename | Renaming the folder too | The build's `SITE_DIR` check, every command and the live URL use the lower-case name | Never |
+| 2026-12-27 | Adopt IntelliDec's coding baseline, with three written exceptions to its Ruff rules | Only the baseline's own rules (and `# noqa` on every line instead) | `random.Random(seed)` drives the method, not security (S311 in `src/evolve.py`, `src/race.py`, tests); notebook charts pair equal-length lists and notebook 03 shows the budget error on purpose (B905, BLE001 in notebooks) | Ruff's rules change, or a notebook becomes code that other code imports |
 | 2026-12-24 | Serve Plotly from the site (`site/assets/`) instead of cdnjs, and keep every page script in a file | Subresource Integrity on the cdnjs link (its hash couldn't be confirmed against the file from here); leaving it as it was | No script runs from another site, visitors' browsers no longer contact cdnjs, and the pages work under a strict Content-Security-Policy; the file comes from the npm package already pinned for the deck | A newer Plotly is wanted (copy the new file and rename it with the version) |
 | 2026-12-18 | All project documents in `docs/`; Disaster-Recovery's PC rebuild moved to the Fallback Guide | Keeping the two in the project root; keeping the steps in both documents | The standard's documents folder is `docs/`; one place for each set of steps | The standard changes |
 
@@ -210,6 +211,60 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every file Claude writes to the PC has its size confirmed there afterwards (B-007, B-008);
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
+
+### 2026-12-27: Instructions versions 16 and 17; Docs standard 14 (Technical Design, coding baseline)
+
+**Why:** three letters from IntelliDec Desk (2026-12-25 and 2026-12-26).
+- Instructions version 16: Technical-Design.md, agents and skills, letters with attachments, secrets in Coolify or a git-ignored .env.
+- Instructions version 17: the coding baseline, and Technical-Design.md for every project with code.
+- Copying the Claude project's .md files: there were none. The Claude project on claude.ai has no files, so nothing was copied.
+
+**Technical-Design.md (new, template version 4):**
+- an overview and one architecture diagram (Mermaid);
+- the data files and the commands;
+- 15 business rules, each with the test that proves it (BR-15 only partly: E-069);
+- the key decisions, pointing to the Decisions table;
+- quality, including how the project meets each baseline item;
+- an empty code review log, ready for Local-LLM-Lab's first review.
+
+**Coding baseline adopted** (IntelliDec Desk's `Coding-Baseline.md`; docs standard 3.20):
+- **New files:**
+  - `.pre-commit-config.yaml` and `baseline/run_tests.py`, `check_notebooks_ran.py`, `rerun_notebooks.py`, copied from the Desk with Unix line endings;
+  - `pyproject.toml` with the Ruff rule set and three exceptions, each with its reason (Decisions row, 2026-12-27);
+  - `requirements-dev.txt` (Ruff 0.17.8, pre-commit 4.7.0, pip-audit 2.10.1, plus the pinned test and notebook tools).
+- **Hooks run once over everything:** Ruff's safe fixes and formatting changed 22 files (the four notebooks' code cells, `src/`, `scripts/`, `tests/`, `make_formats.py`): sorted imports, removed unused imports, newer syntax, line wrapping. Nothing changed what the code does.
+- **The 19 findings left after that were fixed or explained, so Ruff now reports nothing**, and no "old code" task is needed:
+  - a dict literal in `make_model`;
+  - `raise ... from None` in `run_optuna`;
+  - a direct return in `add_portfolio_chrome`;
+  - `strict=False` on three deliberate pairwise `zip`s in tests;
+  - `# noqa` with reasons on `make_formats.py`'s two fixed subprocess calls;
+  - the S311, B905 and BLE001 exceptions in `pyproject.toml`.
+- **Notebooks:**
+  - Notebooks 01 to 03 pass the notebook check.
+  - Notebook 04's execution counts skip numbers after its last PyCharm run, so it is re-run once with nbconvert before the formatting commit (E-070). The results don't change: the seeds are fixed.
+  - None is listed as unable to re-run; notebook 03, the longest, takes about 16 minutes.
+- **Tests:** new checks in the recovery tests that the baseline files, `requirements-dev.txt` and Technical-Design.md are listed and pinned.
+- **Seeds and page numbers:** two gaps filed, E-068 (seeds not recorded in two result files) and E-069 (typed numbers on the overview not all pinned by tests).
+- **Monthly routine:** added to the Training Guide's Upkeep. The first pip-audit ran 2026-12-24: Pillow only, E-059. The first notebook re-run is the owner's, with the setup in E-070.
+
+**Other v16 and v17 items:**
+- **Agents and skills:** none built. The publish cycle is proposed to the Desk as one shared skill (E-071). Recorded in the Learning Guide's new section 6, which also names the notebooks folder.
+- **Status bullets:** four bullets from now on.
+- **Fits as written:** the secrets rules (this project has no secrets), live data (none), artifacts (none in use) and docs/images (no document charts yet).
+
+**Docs standard 9 → 14:**
+- Versions 10 and 11: already met. The task list format is in place, the project is of the "project" kind, and the Case Study is optional, so none is kept.
+- Versions 12 and 13: Technical-Design.md.
+- Version 14: the coding baseline.
+
+E-067 closed.
+
+**Checked:**
+- In Claude's workspace, a fresh clone with the locked packages (Python 3.13) and today's changes ran all 100 tests, all passing.
+- `ruff check` and `ruff format --check` report nothing.
+- The notebook check passes notebooks 01 to 03.
+- gitleaks 8.30.1 found no leaks in a full-history scan of all 29 commits, or in the working files (Security.md S35).
 
 ### 2026-12-24: IntelliDec security checklist (version 3) and instructions version 15
 

@@ -71,6 +71,24 @@ Everything should pass. A test is skipped, not failed, when a result file it che
 - package pins;
 - the place of the project documents.
 
+## 3a. The checks git runs by itself (coding baseline)
+
+Installed once per PC (Fallback Guide, section 3). After that:
+- **Every commit:** Ruff tidies and formats the changed Python files and notebooks, gitleaks stops a commit that holds a secret, and changed notebooks must have run top to bottom without errors.
+- **Every push:** the full test suite; a failing test stops the push.
+
+If a commit stops:
+- **Ruff changed files:** add them again and commit again.
+- **The notebook check failed:** run that notebook top to bottom (section 2, the nbconvert command), then commit.
+- **gitleaks found something:** remove it and never commit it.
+
+`git commit --no-verify` skips the checks; keep it for emergencies, because the code review notes every commit that skipped them. To run every check over the whole project at once:
+
+```powershell
+cd B:\Development\Python\model-loop-lab; .venv\Scripts\Activate.ps1
+.venv\Scripts\python.exe -m pre_commit run --all-files
+```
+
 ## 4. Build and preview the site
 
 ```powershell
@@ -151,6 +169,7 @@ Each one done is logged in the Development Guide's change log.
 |---|---|---|
 | **Monthly** | Check the live site | Open the overview, one experiment page, one notebook page and the presentation; charts draw, no "Sample data" tags |
 | Monthly | Check outside services | The charts appear (Plotly is served from the site) and the Google fonts load (headings use Newsreader); the data download still works (`fetch_covtype` in a fresh `data/` folder, or note it in the restore test) |
+| Monthly | Coding baseline routine | `.venv\Scripts\python -m pip_audit -r requirements.txt`, then `.venv\Scripts\python baseline\rerun_notebooks.py` (re-runs all four notebooks into a temporary folder, about 25 minutes; the committed notebooks don't change). Each problem becomes a task; log the run in the Development Guide's change log |
 | Monthly | Security updates | Packages are pinned on purpose, so results stay repeatable. Check for security advisories on the pinned packages (GitHub's Dependabot alerts on the repo, or `pip list --outdated`); upgrade only for a security fix, then rerun the notebooks and compare numbers |
 | Monthly | Backup check | The repo on GitHub matches the PC (`git status` clean, `git log origin/master -1`); the owner's local backup includes the project folder |
 | **Quarterly** | Restore test | Clone into a temporary folder, follow the Fallback Guide, run the tests and a build into a temporary `...\scott\model-loop-lab` folder; log it in Disaster-Recovery, Section 13 (first one: E-050) |

@@ -125,6 +125,7 @@ Run before every `git push` of this repo, and before each publish to the Schirko
 
 | Date | Change | How it was checked |
 |---|---|---|
+| 2026-12-27 | Coding baseline adopted: gitleaks runs on every commit once the owner installs it (E-070), adding to section 6's before-push check; Ruff's security rules (S) run on every commit | `ruff check` clean over the whole project |
 | 2026-12-24 | Published and checked live: Plotly from the site, no inline scripts, no local paths in notebooks 01 and 03; S17 Done, B-011 closed | Both chart pages and two notebook pages read on schirko.com in the browser pane |
 | 2026-12-24 | IntelliDec security checklist version 3 recorded (section below). Plotly served from the project's own files; inline scripts and handlers moved into `site/assets/`; warnings left out of published notebooks (B-011); local preview bound to 127.0.0.1; secret-pattern line added to the before-push check; Incident plan section added | `pip-audit` (Pillow only, E-059); git history scanned for secrets (27 commits, nothing found); fresh clone, locked packages, 98 tests passed; chart pages opened with no errors |
 | 2026-12-22 | Dependabot alerts #1 to #3 handled: `image-size` overridden to 2.4.0; Pillow waits for a fixed release (E-059) | `npm audit` 0 vulnerabilities; a test deck built; PyPI checked for a newer Pillow |
@@ -207,7 +208,7 @@ Recorded 2026-12-24.
 | S32 | Malware and file integrity | Site, Server | Shared (project: schirko.com) | See the Hosted by line. The project's pages are built from git and committed; nothing is edited on the server | |
 | S33 | Security logging and alerts | Accounts, Server | Doesn't apply | No sign-in, admin, payments or accounts; the server's logs are schirko.com's | |
 | S34 | Backups tested | All with data | Partly | All data is public and downloaded again (Covertype). Part 1, 2026-12-24: a fresh clone of the repository with the locked packages ran the full suite, 98 passed (Claude's workspace, Python 3.13). Part 2, a full rebuild on the owner's PC (data downloaded again, notebooks run) is not yet dated in Disaster-Recovery.md, Section 13 | E-050 |
-| S35 | Secrets managed | All | Done | The project has no secrets (section 3 above). Git history scanned 2026-12-24 with the checklist's two pattern searches over all 27 commits: nothing found; no `.env` or credentials file was ever committed | |
+| S35 | Secrets managed | All | Done | The project has no secrets (section 3 above). Git history scanned 2026-12-24 with the checklist's two pattern searches over all 27 commits: nothing found; no `.env` or credentials file was ever committed. Full-history `gitleaks git --redact` (gitleaks 8.30.1, coding baseline adoption) 2026-12-27: 29 commits, no leaks; `gitleaks dir` over the working files: no leaks | |
 | S36 | Security testing | Site, Accounts | Done | Review of the build, pages and scripts against the OWASP Top 10, 2026-12-24 (this checklist); findings fixed or on the task list (B-011, E-019, E-060, E-061). Header, TLS and live scans of schirko.com are the Schirko project's | |
 | S37 | Incident plan | Site, Accounts | Done | Section "Incident plan" above, pointing to Disaster-Recovery.md, Section 12 | |
 | S48 | Uptime and health monitoring | Site, Server | Shared (project: schirko.com) | See the Hosted by line | |

@@ -4,6 +4,7 @@ A new source file, notebook, test, page or presentation file must be listed in
 the document's file inventory, and every Python package must be pinned, or
 these tests fail.
 """
+
 import json
 import re
 from pathlib import Path
@@ -17,9 +18,19 @@ SKIP_PARTS = {"__pycache__", "node_modules", "out", ".ipynb_checkpoints"}
 
 def project_files():
     """The files the document must name: code, notebooks, tests, pages and deck source."""
-    patterns = ["src/*.py", "scripts/*.py", "scripts/*.js", "tests/*.py", "notebooks/*.ipynb",
-                "site/**/*.html", "site/assets/*", "presentation/*.js", "presentation/*.py",
-                "presentation/*.json"]
+    patterns = [
+        "src/*.py",
+        "scripts/*.py",
+        "scripts/*.js",
+        "baseline/*.py",
+        "tests/*.py",
+        "notebooks/*.ipynb",
+        "site/**/*.html",
+        "site/assets/*",
+        "presentation/*.js",
+        "presentation/*.py",
+        "presentation/*.json",
+    ]
     found = set()
     for pattern in patterns:
         for path in ROOT.glob(pattern):
@@ -29,15 +40,24 @@ def project_files():
 
 
 def test_every_project_file_is_in_the_recovery_document():
-    published_deck = "site/presentation/"          # listed as a group: site/presentation/*
-    missing = [f for f in project_files()
-               if f not in DOC and not f.startswith(published_deck)]
+    published_deck = "site/presentation/"  # listed as a group: site/presentation/*
+    missing = [f for f in project_files() if f not in DOC and not f.startswith(published_deck)]
     assert not missing, f"Add these to docs/Disaster-Recovery.md, Section 3: {missing}"
 
 
 def test_root_files_are_in_the_recovery_document():
-    for name in ["requirements.txt", "requirements-lock.txt", "requirements-presentation.txt",
-                 "pytest.ini", ".env.example", ".gitignore", "README.md"]:
+    for name in [
+        "requirements.txt",
+        "requirements-lock.txt",
+        "requirements-presentation.txt",
+        "pytest.ini",
+        ".env.example",
+        ".gitignore",
+        "README.md",
+        "pyproject.toml",
+        "requirements-dev.txt",
+        ".pre-commit-config.yaml",
+    ]:
         assert (ROOT / name).exists(), name
         assert f"`{name}`" in DOC, f"Add {name} to docs/Disaster-Recovery.md, Section 3"
 
@@ -48,7 +68,12 @@ def requirement_lines(name):
 
 
 def test_python_packages_are_pinned():
-    for name in ["requirements.txt", "requirements-lock.txt", "requirements-presentation.txt"]:
+    for name in [
+        "requirements.txt",
+        "requirements-lock.txt",
+        "requirements-presentation.txt",
+        "requirements-dev.txt",
+    ]:
         loose = [l for l in requirement_lines(name) if not re.fullmatch(r"[A-Za-z0-9_.\-\[\]]+==[\w.]+", l)]
         assert not loose, f"{name}: pin these with ==: {loose}"
 
@@ -56,6 +81,7 @@ def test_python_packages_are_pinned():
 def test_lock_file_covers_the_direct_packages():
     def names(file):
         return {l.split("==")[0].lower().replace("_", "-") for l in requirement_lines(file)}
+
     assert names("requirements.txt") <= names("requirements-lock.txt")
 
 
@@ -81,10 +107,21 @@ def test_deck_needs_nothing_outside_the_project():
 
 
 # The project documents the IntelliDec Project Documents Standard asks for (version 9, section 2).
-STANDARD_DOCS = ["Project-Brief.md", "Site-Plan.md", "Beginning-End-Development-Guide.md",
-                 "Site-Milestones.md", "Enhancements-and-Bugs.md", "Security.md", "Fallback-Guide.md",
-                 "Disaster-Recovery.md", "Pre-Launch-Checklist.md", "Training-Guide.md",
-                 "Users-Manual.md", "Learning-Guide.md"]
+STANDARD_DOCS = [
+    "Project-Brief.md",
+    "Site-Plan.md",
+    "Beginning-End-Development-Guide.md",
+    "Site-Milestones.md",
+    "Enhancements-and-Bugs.md",
+    "Security.md",
+    "Fallback-Guide.md",
+    "Disaster-Recovery.md",
+    "Pre-Launch-Checklist.md",
+    "Training-Guide.md",
+    "Users-Manual.md",
+    "Learning-Guide.md",
+    "Technical-Design.md",
+]
 
 
 def test_project_documents_live_in_docs_only():

@@ -1,9 +1,9 @@
 ## Current Status
 - **Status:** Done
-- **Updated:** 2026-12-24
-- **Summary:** All required milestones are done and the site is live with real results (portfolio card: Live · ongoing enhancements); optional extras continue: E-038 is finished, the overview shows a milestone line, the security checklist (version 3) is recorded, the project documents now follow the IntelliDec standard (version 9), and the M7 live demo is planned but not needed.
-- **Docs standard:** 9
-- **Instructions:** 15
+- **Updated:** 2026-12-27
+- **Summary:** All required milestones are done and the site is live with real results (portfolio card: Live · ongoing enhancements); optional extras continue: E-038 is finished, the overview shows a milestone line, the security checklist (version 3) is recorded, the project documents follow the IntelliDec standard (version 14, with a Technical Design and the coding baseline), and the M7 live demo is planned but not needed.
+- **Docs standard:** 14
+- **Instructions:** 17
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

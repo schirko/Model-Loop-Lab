@@ -61,6 +61,16 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `pytest.ini` | Test settings: `testpaths = tests`, `pythonpath = . scripts` |
 | `.env.example` | Template for `.env` (`SITE_DIR`) |
 | `.gitignore` | Keeps `.venv`, `.env`, `data/`, `.idea/`, `presentation/out/`, `presentation/node_modules/` out of Git |
+| `pyproject.toml` | Coding baseline settings: the Ruff rule set (with this project's reasoned exceptions) and the notebooks the monthly re-run may skip (none) |
+| `requirements-dev.txt` | Development tools, pinned: Ruff, pre-commit, pip-audit and the notebook tools the checks use; not needed to run the notebooks |
+| `.pre-commit-config.yaml` | The checks git runs by itself: Ruff, gitleaks and the notebook check on each commit, the tests on each push (install: Fallback-Guide section 3) |
+
+### `baseline/` (coding baseline scripts, copied from IntelliDec Desk's `coding-baseline\` folder)
+| File | Purpose |
+|---|---|
+| `baseline/run_tests.py` | The pre-push test check |
+| `baseline/check_notebooks_ran.py` | The pre-commit notebook check: each changed notebook ran top to bottom without errors |
+| `baseline/rerun_notebooks.py` | The monthly re-run of every notebook into a temporary folder |
 
 ### `src/` (shared Python code)
 | File | Purpose |
@@ -134,6 +144,7 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `docs/Disaster-Recovery.md` | This document |
 | `docs/Project-Brief.md` | Purpose, audience, goals, scope and constraints |
 | `docs/Learning-Guide.md` | What was built and why, in plain language; rules for working on the project |
+| `docs/Technical-Design.md` | How the code is built: architecture, data files, commands, business rules with their tests, quality, code review log |
 | `docs/Security.md` | Threat model, protections, secrets (none), privacy, checklist before each push |
 | `docs/Fallback-Guide.md` | Rebuilding the code and local setup on a new PC (moved here from Section 4) |
 | `docs/Training-Guide.md` | Running the project day to day, and upkeep |
@@ -343,6 +354,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Coding baseline adopted: `pyproject.toml`, `requirements-dev.txt`, `.pre-commit-config.yaml` and `baseline/` added (Section 3); `docs/Technical-Design.md` added; rebuilding the PC now also installs the development tools and hooks (`Fallback-Guide.md`, section 3). |
 | 2026-12-24 | Plotly served from `site/assets/` (Section 3, Section 7, Section 12 contacts); new chart scripts `loop.js`, `collapse.js`, `figures.js`; Section 7 links to the shared server document; preview command binds to 127.0.0.1 (Section 5); restore test part 1 (Section 13). |
 | 2026-12-22 | `presentation/package.json` gains an override (`image-size` 2.4.0) for two security alerts; `package-lock.json` refreshed. |
 | 2026-12-19 | Every page's back bar links the milestones page (source pages and the build's `BACKBAR`). |

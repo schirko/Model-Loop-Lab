@@ -29,7 +29,7 @@ The short version: *a program can improve models on its own; it needs real data 
 | **The site** (`site/`, `scripts/build_site.py`) | Four static pages, plus every notebook and the findings published as web pages | Employers read the reasoning without installing anything |
 | **The presentation** (`presentation/`) | 35 slides with speaker notes, in PowerPoint, PDF, an offline web page and slide images | The story in 12 or 20 minutes, for an interview |
 | **The tests** (`tests/`) | 89 pytest tests (more as items are added) | Keep the code, the pages, the data files and the recovery document honest |
-| **The documents** (`docs/`) | This guide and the others listed in section 6 | The owner and employers read them; a new session starts from them |
+| **The documents** (`docs/`) | This guide and the others listed in section 5 | The owner and employers read them; a new session starts from them |
 
 ## 3. What was learned
 
@@ -74,6 +74,7 @@ The full table, with the options considered and when to revisit each, is in the 
 | [`Beginning-End-Development-Guide.md`](Beginning-End-Development-Guide.md) | The main record: how the pieces fit, tech stack, decisions, every step and the change log |
 | [`Site-Milestones.md`](Site-Milestones.md) | Where each milestone stands (IntelliDec Desk reads it) |
 | [`Enhancements-and-Bugs.md`](Enhancements-and-Bugs.md) | The task list (IntelliDec Desk reads it) |
+| [`Technical-Design.md`](Technical-Design.md) | How the code is built: parts, data files, commands, business rules and the test behind each |
 | [`Training-Guide.md`](Training-Guide.md) | Running the project day to day, and upkeep |
 | [`Fallback-Guide.md`](Fallback-Guide.md) | Rebuilding the code and local setup on a new PC |
 | [`Disaster-Recovery.md`](Disaster-Recovery.md) | Rebuilding everything, including the published site and the card |
@@ -98,7 +99,18 @@ The full table, with the options considered and when to revisit each, is in the 
 - the Newsreader and Public Sans fonts (Google Fonts, SIL Open Font License);
 - Plotly (MIT licence).
 
-## 6. Rules for working on this project
+## 6. AI agents and Claude skills
+
+None are built yet. This project's repeated jobs are:
+- the monthly baseline routine;
+- answering IntelliDec Desk's letters;
+- the build-and-publish cycle: build, commit only this project's paths in the Schirko repo, then check the live pages.
+
+The last one is the same for every portfolio project on schirko.com, so it is proposed to the Desk as one shared skill (E-071) rather than built here. Any agent or skill built later is documented here: what it does, which model, how it was tested.
+
+**Where the notebooks are:** in `notebooks\` (four, numbered in the order they run). The scripts that write them are `scripts\make_nb_0N.py`.
+
+## 7. Rules for working on this project
 
 These are this project's own rules. They come from the owner's instructions and from bugs already met. A new session follows them from the first step.
 
@@ -114,4 +126,5 @@ These are this project's own rules. They come from the owner's instructions and 
 10. **The repo is `schirko/Model-Loop-Lab`, the folder is `model-loop-lab`.** The site path, `SLUG` and `SITE_DIR` keep the lower-case name; only the GitHub links use the repo name (`REPO_URL` in the build).
 11. **Use Claude helper agents only when the owner says so.**
 12. **No inline scripts and no outside scripts on the project's pages.** Every script is a file in `site/assets/`, so the pages work under a strict Content-Security-Policy on schirko.com (tested; security checklist S11, S24).
-13. **Documents** follow the IntelliDec Project Documents Standard. People are named by role ("the owner"). Items waiting on the owner start "Owner:". Suggestions about the standard start "Desk:".
+13. **Coding baseline.** New and changed code meets IntelliDec's coding baseline: the checks git runs by itself must pass (Ruff, gitleaks, the notebook check, tests at push), so every project is reviewed the same way. Exceptions to the Ruff rules are written in `pyproject.toml` with the reason.
+14. **Documents** follow the IntelliDec Project Documents Standard. People are named by role ("the owner"). Items waiting on the owner start "Owner:". Suggestions about the standard start "Desk:".
