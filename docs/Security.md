@@ -125,6 +125,7 @@ Run before every `git push` of this repo, and before each publish to the Schirko
 
 | Date | Change | How it was checked |
 |---|---|---|
+| 2026-12-27 | S46 Done: no deploy keys on the repository (E-062) | The owner opened the repository's Settings → Deploy keys on GitHub: the list is empty |
 | 2026-12-27 | Coding baseline adopted: gitleaks runs on every commit once the owner installs it (E-070), adding to section 6's before-push check; Ruff's security rules (S) run on every commit | `ruff check` clean over the whole project |
 | 2026-12-24 | Published and checked live: Plotly from the site, no inline scripts, no local paths in notebooks 01 and 03; S17 Done, B-011 closed | Both chart pages and two notebook pages read on schirko.com in the browser pane |
 | 2026-12-24 | IntelliDec security checklist version 3 recorded (section below). Plotly served from the project's own files; inline scripts and handlers moved into `site/assets/`; warnings left out of published notebooks (B-011); local preview bound to 127.0.0.1; secret-pattern line added to the before-push check; Incident plan section added | `pip-audit` (Pillow only, E-059); git history scanned for secrets (27 commits, nothing found); fresh clone, locked packages, 98 tests passed; chart pages opened with no errors |
@@ -240,6 +241,6 @@ Recorded 2026-12-24.
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S45 | Before each push | All | Done | Section 6 above; the secret-pattern line was added 2026-12-24 | |
-| S46 | Repository settings | All | Partly | Public on purpose (the portfolio card links the code); Dependabot alerts on (alerts handled 2026-12-22); history scan dated (S35). Whether any deploy key or token is set on the repository is for the owner to confirm | E-062 |
+| S46 | Repository settings | All | Done | Public on purpose (the portfolio card links the code); Dependabot alerts on (alerts handled 2026-12-22); history scan dated (S35). The owner checked the repository's deploy keys on 2026-12-27: none are set | — |
 | S47 | The PC | All (Shared) | Shared | Recorded once for the PC in IntelliDec Desk's Security.md | |
 

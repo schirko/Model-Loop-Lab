@@ -101,7 +101,7 @@ The calculations and choices the experiments depend on. Each names the test that
 | BR-12 | The build writes only into a folder named `model-loop-lab` and stops if any portfolio file in `scott/` changes | `scripts/build_site.py:check_target`, `build` | `test_check_target_refuses_wrong_folder`, `test_build_stops_if_portfolio_files_change`, `test_build_never_touches_portfolio_files` |
 | BR-13 | A notebook without saved outputs is never published (its page would be empty) | `scripts/build_site.py:publish_notebooks` | `test_publish_notebooks_skips_unrun_notebooks` |
 | BR-14 | The milestone line and plan page come from `docs/Site-Milestones.md` at each build, without internal detail | `scripts/build_site.py:read_milestones`, `milestone_line` | `test_read_milestones_drops_internal_detail`, `test_build_fills_the_milestone_line_and_table` |
-| BR-15 | Numbers the overview quotes match the saved results | `site/index.html` | `test_overview_quotes_the_saved_baseline`, `test_overview_quotes_the_saved_race_and_collapse`; not every typed number on the overview is pinned yet (E-069) |
+| BR-15 | Numbers the overview quotes match the saved results | `site/index.html` | `test_overview_quotes_the_saved_baseline`, `test_overview_quotes_the_saved_race_and_collapse`, and `tests/test_overview_numbers.py` (seven tests: every typed number worked out again from `results/`). The majority-class guess and the plain tree's per-type scores aren't saved by notebook 01 yet, so they wait on E-068 |
 
 ## 6. Key design decisions
 
@@ -125,7 +125,7 @@ The full list, with options and when to revisit, is the Development Guide's [Dec
   2. gitleaks on every commit. The owner installs the program once.
   3. Ruff: `pyproject.toml`. `ruff check` and `ruff format` report nothing for the whole project after the adoption changes.
   4. Pinned: `requirements.txt`, `requirements-lock.txt`, `requirements-dev.txt`, `presentation/package*.json`. Monthly `pip-audit`.
-  5. Business rules: all 15 have tests above; BR-15 only partly (E-069).
+  5. Business rules: all 15 have tests above. BR-15 covers every overview number the saved results hold; notebook 01's per-type scores follow with E-068.
   6. Settings: `SITE_DIR` lives in `.env`. The method's constants (sample size, seed, search space) stay in code beside their explanation, as the baseline allows.
   7. Notebooks: all four run top to bottom. Notebook 04 must be re-run once with nbconvert (its execution counts skip numbers after a PyCharm run). None is listed as unable to re-run.
   8. Seeds: one constant (BR-4). `baseline.json` and `search_compare.json` record their seeds; `evolution.json` and `collapse.json` don't yet (E-068).
@@ -143,7 +143,7 @@ The full list, with options and when to revisit, is the Development Guide's [Dec
 ### Known gaps
 
 - `evolution.json` and `collapse.json` don't record the seed they were made with (E-068).
-- Not every typed number on the overview is pinned to the saved results by a test (E-069).
+- Notebook 01 doesn't save the majority-class guess or the plain tree's per-type scores, so those overview numbers aren't pinned yet (E-068).
 - Published notebook pages carry nbconvert's inline scripts (E-061).
 - Fonts come from Google Fonts (E-019).
 - Packages are a month behind (E-060).

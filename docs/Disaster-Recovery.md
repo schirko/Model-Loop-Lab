@@ -105,6 +105,7 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 |---|---|
 | `tests/test_build_site.py` | Build script: target folder rules, never touching portfolio files, notebook and findings publishing |
 | `tests/test_site_pages.py` | Portfolio rules on every page, data file shapes, overview numbers, presentation sizes |
+| `tests/test_overview_numbers.py` | Every number typed on the overview, worked out again from the saved results (BR-15, E-069) |
 | `tests/test_evaluate.py` | Data loading, sampling, splitting and scoring |
 | `tests/test_web_results.py` | Saving results and charts for the site |
 | `tests/test_evolve.py` | The evolution loop |

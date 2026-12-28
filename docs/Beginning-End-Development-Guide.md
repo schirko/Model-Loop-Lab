@@ -212,6 +212,23 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-27: Every overview number pinned by a test (E-069); deploy keys checked (E-062)
+
+**Why:** the coding baseline (item 10) asks that numbers on pages come from saved results. The overview had about 60 typed numbers; only the baseline, the race's middle runs and the collapse's end points were checked by a test.
+
+**What was built:** `tests/test_overview_numbers.py`, seven tests. Each works out a number again from `results/web/*.json`, `results/evolution_log.csv` or `results/collapse_log.csv` and looks for it, in the page's own words, on `site/index.html`:
+- baseline: 77.2%, 100% on training plots, 33 questions, 2,341 final answers;
+- evolution: 87.3% / 87.26%, generation 1's 87.20%, 38 of a possible 143 models, mistakes 1,141 to 637 (44% fewer), 26 of 37 distinct models beating the baseline, the extra-trees median and the random-forest best;
+- race: each method's range and middle run, and the 20-model comparison;
+- collapse: the 15.6-point first copy, 64.36% after ten generations, the half-real range, the 10/25/50/75% real-share end points, the 99% to 100% spread, and the cover-type falls (Cottonwood/willow 47.8% to 8.7%, Aspen, Douglas-fir);
+- real plots alone: "0.8 to 1.3 points" and "78.6% against 77.6%" (the mixed run averaged over generations 1 to 10, as notebook 04 does).
+
+**Left over:** notebook 01 doesn't save the majority-class guess (48.8%) or the plain tree's per-type scores, so those overview numbers can't be checked from saved results yet. They were added to E-068, which already re-runs notebooks.
+
+**How it was checked:** the new tests pass; changing "78.6%" to "78.5%" on the page made `test_real_only_numbers` fail, then the page was restored; the full suite passed (107 tests) and Ruff reported nothing (Claude's workspace, Python 3.13, locked packages).
+
+**Also:** the owner checked the repository's deploy keys on GitHub: none are set. E-062 closed and security checklist S46 marked Done (Security.md: 11 Done, 4 Partly).
+
 ### 2026-12-27: Instructions versions 16 and 17; Docs standard 14 (Technical Design, coding baseline)
 
 **Why:** three letters from IntelliDec Desk (2026-12-25 and 2026-12-26).
