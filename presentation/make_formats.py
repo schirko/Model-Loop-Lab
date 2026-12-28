@@ -20,7 +20,6 @@ Run from the project root:
 from __future__ import annotations
 
 import base64
-import html
 import json
 import shutil
 import subprocess
@@ -39,6 +38,7 @@ from build_site import add_portfolio_chrome  # noqa: E402  (same back bar as eve
 
 def speaker_notes(pptx: Path) -> list[str]:
     from pptx import Presentation
+
     deck = Presentation(str(pptx))
     return [s.notes_slide.notes_text_frame.text if s.has_notes_slide else "" for s in deck.slides]
 
@@ -46,14 +46,19 @@ def speaker_notes(pptx: Path) -> list[str]:
 def to_pdf(pptx: Path, out_dir: Path) -> Path:
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     helper = Path(__import__("os").environ.get("SOFFICE_HELPER", ""))
-    cmd = ([sys.executable, str(helper)] if helper.is_file() else [soffice])
-    subprocess.run(cmd + ["--headless", "--convert-to", "pdf", "--outdir", str(out_dir), str(pptx)],
-                   check=True, capture_output=True)
+    cmd = [sys.executable, str(helper)] if helper.is_file() else [soffice]
+    subprocess.run(  # noqa: S603 - LibreOffice with fixed arguments and the project's own deck, no outside input
+        cmd + ["--headless", "--convert-to", "pdf", "--outdir", str(out_dir), str(pptx)],
+        check=True,
+        capture_output=True,
+    )
     return out_dir / f"{pptx.stem}.pdf"
 
 
 def to_pngs(pdf: Path, out_dir: Path) -> list[Path]:
-    subprocess.run(["pdftoppm", "-png", "-scale-to-x", "1920", "-scale-to-y", "-1", str(pdf), str(out_dir / "slide")], check=True)
+    # pdftoppm (Poppler) is found on PATH, as Fallback-Guide section 1 sets up; fixed arguments, the project's own PDF
+    cmd = ["pdftoppm", "-png", "-scale-to-x", "1920", "-scale-to-y", "-1", str(pdf), str(out_dir / "slide")]
+    subprocess.run(cmd, check=True)  # noqa: S603, S607
     pngs = sorted(out_dir.glob("slide-*.png"))
     for i, p in enumerate(pngs, 1):
         p.rename(out_dir / f"slide-{i:02d}.png")
@@ -162,11 +167,22 @@ def main() -> int:
             for p in pngs:
                 z.write(p, arcname=f"{STEM}-{p.name}")
         from PIL import Image
+
         Image.open(pngs[0]).convert("RGB").resize((1200, 675)).save(OUT / "cover.png", optimize=True)
         (OUT / f"{STEM}.html").write_text(to_html(pngs, notes), encoding="utf-8")
 
-    info = {"slides": len(pngs), "sizes": {ext: human_size((OUT / name).stat().st_size) for ext, name in {
-        "pdf": f"{STEM}.pdf", "pptx": f"{STEM}.pptx", "html": f"{STEM}.html", "zip": f"{STEM}-slides.zip"}.items()}}
+    info = {
+        "slides": len(pngs),
+        "sizes": {
+            ext: human_size((OUT / name).stat().st_size)
+            for ext, name in {
+                "pdf": f"{STEM}.pdf",
+                "pptx": f"{STEM}.pptx",
+                "html": f"{STEM}.html",
+                "zip": f"{STEM}-slides.zip",
+            }.items()
+        },
+    }
     (OUT / "deck.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
     print(f"Wrote {len(pngs)} slides to {OUT}")
     print(json.dumps(info["sizes"]))

@@ -35,9 +35,9 @@ RESULTS_WEB = ROOT / "results" / "web"
 NOTEBOOKS = ROOT / "notebooks"
 DOCS = ROOT / "docs"
 SLUG = "model-loop-lab"
-REPO_URL = "https://github.com/schirko/Model-Loop-Lab"   # GitHub repo (renamed from model-loop-lab on 2026-12-10)
+REPO_URL = "https://github.com/schirko/Model-Loop-Lab"  # GitHub repo (renamed from model-loop-lab on 2026-12-10)
 PROJECT_NAME = "Model Loop Lab"
-MILESTONES_FILE = "Site-Milestones.md"   # in DOCS; IntelliDec Desk may edit it
+MILESTONES_FILE = "Site-Milestones.md"  # in DOCS; IntelliDec Desk may edit it
 
 # Filled in by fill_milestones(): the text between each pair of markers is replaced.
 MILESTONE_LINE = ("<!-- milestone-line -->", "<!-- /milestone-line -->")
@@ -86,9 +86,7 @@ def read_env(path: Path) -> dict[str, str]:
 def check_target(site_dir: Path) -> None:
     """Refuse to wipe a folder that is not this project's portfolio folder."""
     if site_dir.name != SLUG:
-        raise SystemExit(
-            f"SITE_DIR must end in '{SLUG}' so the build never clears the wrong folder. Got: {site_dir}"
-        )
+        raise SystemExit(f"SITE_DIR must end in '{SLUG}' so the build never clears the wrong folder. Got: {site_dir}")
     if not site_dir.parent.exists():
         raise SystemExit(f"The portfolio folder does not exist: {site_dir.parent}")
 
@@ -111,8 +109,7 @@ def check_pages(folder: Path) -> list[str]:
 def add_portfolio_chrome(page_html: str) -> str:
     """Put the portfolio head links in <head> and the back bar first in <body>."""
     page_html = re.sub(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + HEAD_LINKS, page_html, count=1)
-    page_html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + BACKBAR, page_html, count=1)
-    return page_html
+    return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + BACKBAR, page_html, count=1)
 
 
 def has_outputs(notebook_path: Path) -> bool:
@@ -135,9 +132,15 @@ def without_warnings(nb_path: Path):
     for cell in nb.cells:
         if cell.get("cell_type") != "code":
             continue
-        cell.outputs = [o for o in cell.get("outputs", [])
-                        if not (o.get("output_type") == "stream" and o.get("name") == "stderr"
-                                and "Warning" in "".join(o.get("text", "")))]
+        cell.outputs = [
+            o
+            for o in cell.get("outputs", [])
+            if not (
+                o.get("output_type") == "stream"
+                and o.get("name") == "stderr"
+                and "Warning" in "".join(o.get("text", ""))
+            )
+        ]
     return nb
 
 
@@ -224,13 +227,15 @@ def read_milestones(path: Path) -> list[dict]:
             continue
         ident, name, status, _target, done = cells[:5]
         optional = re.search(r"\[[^\]]*\boptional\b", name, flags=re.I) is not None
-        rows.append({
-            "id": ident,
-            "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
-            "status": status,
-            "done": "" if done in ("", "-", "—") else done,
-            "optional": optional,
-        })
+        rows.append(
+            {
+                "id": ident,
+                "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
+                "status": status,
+                "done": "" if done in ("", "-", "—") else done,
+                "optional": optional,
+            }
+        )
     return rows
 
 
@@ -251,12 +256,16 @@ def milestone_table(rows: list[dict]) -> str:
     for r in rows:
         status = r["status"] + (" (optional)" if r["optional"] else "")
         cls = ' class="mll-status is-done"' if r["status"].lower() == "done" else ' class="mll-status"'
-        body.append(f'<tr><td>{html.escape(r["id"])}</td><td>{html.escape(r["name"])}</td>'
-                    f'<td><span{cls}>{html.escape(status)}</span></td>'
-                    f'<td>{html.escape(r["done"]) or "&ndash;"}</td></tr>')
-    return ('<div class="mll-table-wrap"><table class="mll-table mll-milestones">'
-            "<thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>"
-            "<tbody>" + "".join(body) + "</tbody></table></div>")
+        body.append(
+            f"<tr><td>{html.escape(r['id'])}</td><td>{html.escape(r['name'])}</td>"
+            f"<td><span{cls}>{html.escape(status)}</span></td>"
+            f"<td>{html.escape(r['done']) or '&ndash;'}</td></tr>"
+        )
+    return (
+        '<div class="mll-table-wrap"><table class="mll-table mll-milestones">'
+        "<thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>"
+        "<tbody>" + "".join(body) + "</tbody></table></div>"
+    )
 
 
 def fill_between(page_html: str, markers: tuple[str, str], content: str) -> str:
@@ -286,8 +295,8 @@ def portfolio_fingerprint(portfolio: Path) -> dict[str, str]:
     """Hash every file directly in the portfolio folder (index.html, styles.css,
     backbar.css, favicons). This project owns none of them."""
     import hashlib
-    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
-            for f in sorted(portfolio.iterdir()) if f.is_file()}
+
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(portfolio.iterdir()) if f.is_file()}
 
 
 def build(site_dir: Path) -> list[str]:
@@ -299,8 +308,10 @@ def build(site_dir: Path) -> list[str]:
     after = portfolio_fingerprint(site_dir.parent)
     changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
     if changed:
-        raise SystemExit(f"STOP: the build changed portfolio files it does not own: {changed}. "
-                         "This project may write only inside scott/model-loop-lab/.")
+        raise SystemExit(
+            f"STOP: the build changed portfolio files it does not own: {changed}. "
+            "This project may write only inside scott/model-loop-lab/."
+        )
     return problems
 
 

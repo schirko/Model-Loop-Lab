@@ -33,7 +33,6 @@ The experiment, on the same forest plots:
 The classifier every generation is notebook 02's winner (extra trees, 300 trees). A second run keeps **half real plots** in every generation, to see whether that prevents the damage, Step 8 tries other shares of real data, to find how little is enough, and Step 9 checks whether the made-up plots do harm or simply add nothing.
 
 **To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/04_model_collapse.ipynb`. It took about 2 minutes on the owner's PC before Step 8 was added; Steps 8 and 9 add about 4 more minutes."""),
-
     md("""## Step 1. Setup
 
 ### What we're looking for
@@ -77,7 +76,6 @@ Using the winner keeps one thing fixed: the classifier is the same every generat
 
 ### What's next and why
 Before running ten generations, it is worth seeing what one generator makes, and how it differs from the real thing."""),
-
     md("""## Step 2. What does a generator make up?
 
 ### What we're looking for
@@ -121,7 +119,6 @@ The table compares the average and the spread (standard deviation) of four measu
 
 ### What's next and why
 One copy is close to the original. The loop makes a copy of a copy of a copy, ten times over."""),
-
     md("""## Step 3. The collapse loop: ten generations of made-up data
 
 ### What we're looking for
@@ -144,7 +141,6 @@ One line per generation. Accuracy is on the same 5,000 real held-out plots as ev
 
 ### What's next and why
 Is the damage unavoidable, or does it come from never seeing real data? Step 4 runs the same loop with half of every generation's plots real."""),
-
     md("""## Step 4. The same loop, keeping half real data
 
 ### What we're looking for
@@ -162,7 +158,6 @@ The same columns as Step 3. Generation 0 is identical (real plots only), so it s
 
 ### What's next and why
 Two columns of numbers are easier to compare as lines. Step 5 puts both runs on one chart."""),
-
     md("""## Step 5. Accuracy, generation by generation
 
 ### What we're looking for
@@ -198,7 +193,6 @@ Amber: every generation after 0 learns only from made-up plots. Green: half of e
 
 ### What's next and why
 Accuracy says the classifier got worse. The next step looks at **why**: what happened to the training plots themselves."""),
-
     md("""## Step 6. What happens to the data
 
 ### What we're looking for
@@ -234,7 +228,6 @@ Each line is one generation's elevation histogram (how many training plots fall 
 
 ### What's next and why
 Narrower data hurts some cover types more than others. Step 7 checks which ones fade."""),
-
     md("""## Step 7. Which cover types fade first?
 
 ### What we're looking for
@@ -278,7 +271,6 @@ Cover types are listed from most to fewest held-out plots (the count is in brack
 
 ### What's next and why
 Half real data stopped the slide but still cost 5 to 6 points. The obvious question for anyone building AI on mixed data: how little real data is enough? Step 8 tries other shares."""),
-
     md("""## Step 8. How little real data is enough?
 
 ### What we're looking for
@@ -326,7 +318,6 @@ One row per generation shown and one column per share of real plots; below, each
 
 ### What's next and why
 Step 8 can't tell whether the made-up plots hurt or simply add nothing, because a smaller share of real data also means fewer real plots. Step 9 trains on the real plots alone to find out."""),
-
     md("""## Step 9. Harmful, or just useless?
 
 ### What we're looking for
@@ -379,7 +370,6 @@ One row per share: how many real plots it keeps, the real-only accuracy (average
 
 ### What's next and why
 Step 10 saves these real-only scores with the rest of the results, so the collapse page can show them beside the mixed runs."""),
-
     md("""## Step 10. Save the collapse results for the website
 
 ### What we're looking for
@@ -400,7 +390,6 @@ The Where loops break page now draws the real collapse, and the project no longe
 
 ### What's next and why
 Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should list `collapse.json` under "Real results used." That completes the four notebooks."""),
-
     md("""## Notebook 04 in short
 
 | Question | Answer |
@@ -416,10 +405,13 @@ Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should li
 **The honest answer to "where do loops break?"** A loop that learns only from earlier models' output breaks quickly and quietly. The first copy lost 15.6 points; every later copy lost a little more; and a simple check of the data's variety saw nothing wrong. The rare cases went first. Keeping real data in every generation stopped the slide here, from about a quarter real data upward, and the made-up plots never earned their place: the real plots alone did slightly better every time. That is the practical lesson: a loop that improves models needs a steady supply of real data to stay honest, and more is better."""),
 ]
 
-nb = nbf.v4.new_notebook(cells=cells, metadata={
-    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-    "language_info": {"name": "python"},
-})
+nb = nbf.v4.new_notebook(
+    cells=cells,
+    metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+)
 out = Path(__file__).resolve().parent.parent / "notebooks" / "04_model_collapse.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

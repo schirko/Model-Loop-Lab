@@ -19,9 +19,10 @@ Measures per generation:
   the real data);
 * an elevation histogram, to see the shape of the data change.
 """
+
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
@@ -30,7 +31,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.evaluate import SEED, Split
 
-ELEVATION_BINS = list(range(1800, 4000, 100))     # left edges, 100 m wide
+ELEVATION_BINS = list(range(1800, 4000, 100))  # left edges, 100 m wide
 
 
 def binary_columns(X: pd.DataFrame) -> list[str]:
@@ -51,7 +52,7 @@ class Generator:
         self.max_components = max_components
         self.seed = seed
 
-    def fit(self, X: pd.DataFrame, y: pd.Series, binary: list[str]) -> "Generator":
+    def fit(self, X: pd.DataFrame, y: pd.Series, binary: list[str]) -> Generator:
         self.columns = list(X.columns)
         self.binary = [c for c in binary if c in self.columns]
         self.scaler = StandardScaler().fit(X)
@@ -60,8 +61,9 @@ class Generator:
         for k, cls in enumerate(sorted(y.unique())):
             rows = Z[(y == cls).to_numpy()]
             n = max(1, min(self.max_components, len(rows) // 50))
-            self.mixtures[cls] = GaussianMixture(n_components=n, covariance_type="full", reg_covar=1e-3,
-                                                 random_state=self.seed + k).fit(rows)
+            self.mixtures[cls] = GaussianMixture(
+                n_components=n, covariance_type="full", reg_covar=1e-3, random_state=self.seed + k
+            ).fit(rows)
         return self
 
     def sample(self, counts: dict, seed: int) -> tuple[pd.DataFrame, pd.Series]:
@@ -72,7 +74,7 @@ class Generator:
             if n <= 0:
                 continue
             gm = self.mixtures[cls]
-            gm.random_state = seed * 100 + k          # different made-up plots each generation
+            gm.random_state = seed * 100 + k  # different made-up plots each generation
             Z, _ = gm.sample(int(n))
             parts.append(Z)
             labels += [cls] * int(n)
@@ -93,9 +95,15 @@ def elevation_hist(X: pd.DataFrame, column: str = "Elevation") -> dict:
     return {"bins": ELEVATION_BINS, "counts": [int(c) for c in counts]}
 
 
-def collapse_loop(split: Split, make_classifier: Callable, generations: int = 10, keep_real: float = 0.0,
-                  seed: int = SEED, max_components: int = 10,
-                  on_generation: Callable[[dict], None] | None = None) -> pd.DataFrame:
+def collapse_loop(
+    split: Split,
+    make_classifier: Callable,
+    generations: int = 10,
+    keep_real: float = 0.0,
+    seed: int = SEED,
+    max_components: int = 10,
+    on_generation: Callable[[dict], None] | None = None,
+) -> pd.DataFrame:
     """Run the loop and return one row per generation (0 = real data):
     gen, accuracy, diversity, elevation_mean, elevation_std, elevation_hist,
     and the per-cover-type recall."""
@@ -120,12 +128,14 @@ def collapse_loop(split: Split, make_classifier: Callable, generations: int = 10
         clf = make_classifier().fit(X, y)
         pred = clf.predict(split.X_test)
         truth = split.y_test.to_numpy()
-        row = {"gen": gen,
-               "accuracy": float((pred == truth).mean()),
-               "diversity": diversity(X, ref_std),
-               "elevation_mean": float(X["Elevation"].mean()),
-               "elevation_std": float(X["Elevation"].std()),
-               "elevation_hist": elevation_hist(X)}
+        row = {
+            "gen": gen,
+            "accuracy": float((pred == truth).mean()),
+            "diversity": diversity(X, ref_std),
+            "elevation_mean": float(X["Elevation"].mean()),
+            "elevation_std": float(X["Elevation"].std()),
+            "elevation_hist": elevation_hist(X),
+        }
         for cls in sorted(counts):
             row[f"recall_{cls}"] = float((pred[truth == cls] == cls).mean())
         rows.append(row)
@@ -134,8 +144,9 @@ def collapse_loop(split: Split, make_classifier: Callable, generations: int = 10
     return pd.DataFrame(rows)
 
 
-def real_only_scores(split: Split, make_classifier: Callable, shares=(0.10, 0.25, 0.50, 0.75),
-                     repeats: int = 3, seed: int = SEED) -> pd.DataFrame:
+def real_only_scores(
+    split: Split, make_classifier: Callable, shares=(0.10, 0.25, 0.50, 0.75), repeats: int = 3, seed: int = SEED
+) -> pd.DataFrame:
     """The control for the real-data-share runs: train on ONLY the real plots a
     share would keep (for 25%, 3,750 of the 15,000), with no made-up plots, and
     score on the real held-out plots. Each share is drawn `repeats` times, at
@@ -150,33 +161,53 @@ def real_only_scores(split: Split, make_classifier: Callable, shares=(0.10, 0.25
         for rep in range(repeats):
             take = rng.choice(len(Xr), size=n_real, replace=False)
             pred = make_classifier().fit(Xr.iloc[take], yr.iloc[take]).predict(split.X_test)
-            rows.append({"share": float(share), "n_real": n_real, "repeat": rep,
-                         "accuracy": float((pred == truth).mean())})
+            rows.append(
+                {"share": float(share), "n_real": n_real, "repeat": rep, "accuracy": float((pred == truth).mean())}
+            )
     return pd.DataFrame(rows)
 
 
-def to_web(log: pd.DataFrame, classifier: str, log_with_real: pd.DataFrame | None = None,
-           share_runs: dict | None = None, real_only: pd.DataFrame | None = None) -> dict:
+def to_web(
+    log: pd.DataFrame,
+    classifier: str,
+    log_with_real: pd.DataFrame | None = None,
+    share_runs: dict | None = None,
+    real_only: pd.DataFrame | None = None,
+) -> dict:
     """collapse.json for the site. `share_runs` maps a real-data share (such
     as 0.1) to that run's log; each becomes one line on the site's
     "How little real data is enough?" chart."""
     gens = []
     for _, r in log.iterrows():
-        g = {"gen": int(r["gen"]), "real_test_accuracy": round(float(r["accuracy"]), 4),
-             "diversity": round(float(r["diversity"]), 4), "elevation_hist": r["elevation_hist"]}
+        g = {
+            "gen": int(r["gen"]),
+            "real_test_accuracy": round(float(r["accuracy"]), 4),
+            "diversity": round(float(r["diversity"]), 4),
+            "elevation_hist": r["elevation_hist"],
+        }
         if log_with_real is not None:
-            g["with_real_accuracy"] = round(float(log_with_real.loc[log_with_real["gen"] == r["gen"], "accuracy"].iloc[0]), 4)
+            g["with_real_accuracy"] = round(
+                float(log_with_real.loc[log_with_real["gen"] == r["gen"], "accuracy"].iloc[0]), 4
+            )
         gens.append(g)
-    out = {"dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
-           "generative_model": "Gaussian mixture, one per cover type",
-           "classifier": classifier,
-           "generations": gens}
+    out = {
+        "dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
+        "generative_model": "Gaussian mixture, one per cover type",
+        "classifier": classifier,
+        "generations": gens,
+    }
     if share_runs:
         out["real_share_runs"] = [
             {"share": float(share), "accuracy": [round(float(a), 4) for a in run.sort_values("gen")["accuracy"]]}
-            for share, run in sorted(share_runs.items())]
+            for share, run in sorted(share_runs.items())
+        ]
     if real_only is not None and len(real_only):
         out["real_only"] = [
-            {"share": float(share), "n_real": int(g["n_real"].iloc[0]), "accuracy": round(float(g["accuracy"].mean()), 4)}
-            for share, g in real_only.groupby("share")]
+            {
+                "share": float(share),
+                "n_real": int(g["n_real"].iloc[0]),
+                "accuracy": round(float(g["accuracy"].mean()), 4),
+            }
+            for share, g in real_only.groupby("share")
+        ]
     return out

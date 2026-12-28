@@ -30,7 +30,6 @@ This notebook races three ways of searching the same five settings, each given t
 Each searcher runs **five times with different random seeds**, because notebook 02 showed how much one lucky first draw can matter.
 
 **To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/03_search_race.ipynb`. Step 3 takes about 20 minutes."""),
-
     md("""## Step 1. Setup
 
 ### What we're looking for
@@ -72,7 +71,6 @@ Every model in this race is scored on the same 5,000 held-out plots, so any diff
 
 ### What's next and why
 A race is only fair if the rules are the same for everyone. Step 2 sets them out and checks the one that matters most: what counts against the budget."""),
-
     md("""## Step 2. The rules of the race
 
 ### What we're looking for
@@ -120,7 +118,6 @@ No searcher can win by trying more models than another, and the evolution loop i
 
 ### What's next and why
 With the rules set, the race can run."""),
-
     md("""## Step 3. Run the race
 
 ### What we're looking for
@@ -145,7 +142,6 @@ One line per run. "Models" is how many distinct models that run trained (at most
 
 ### What's next and why
 The lines are easier to compare side by side. Step 4 puts every run's final score on one chart."""),
-
     md("""## Step 4. Who found the best model?
 
 ### What we're looking for
@@ -185,7 +181,6 @@ The first table gives each searcher's median, lowest and highest final score ove
 
 ### What's next and why
 The final score is only half the story. A searcher that gets there in 10 models is better than one that needs 45, because every model costs time. Step 5 follows each run model by model."""),
-
     md("""## Step 5. How the best score grew, model by model
 
 ### What we're looking for
@@ -227,7 +222,6 @@ Up to model 10, the blue and green lines match: the loop and random guessing sha
 
 ### What's next and why
 One number makes "faster" concrete: how many models each searcher needed to match what notebook 02's loop finally found."""),
-
     md("""## Step 6. How many models to match notebook 02?
 
 ### What we're looking for
@@ -258,7 +252,6 @@ print(f"Best model in the whole race: {top['label']} at {top['best']:.2%} "
 
 ### What's next and why
 The race's results go to the website, replacing the sample race chart on The loop works page."""),
-
     md("""## Step 7. Save the race for the website
 
 ### What we're looking for
@@ -277,7 +270,6 @@ The site's race chart now draws these medians instead of sample data, and the pa
 
 ### What's next and why
 Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should list `search_compare.json` under "Real results used." Then notebook 04 turns from "can a loop improve models?" to "where does a loop break?\""""),
-
     md("""## Notebook 03 in short
 
 | Question | Answer |
@@ -293,10 +285,13 @@ Run the build (`.venv\\\\Scripts\\\\python scripts/build_site.py`); it should li
 Notebook 04 turns to the other side of the question: what happens when models learn from data other models made up."""),
 ]
 
-nb = nbf.v4.new_notebook(cells=cells, metadata={
-    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-    "language_info": {"name": "python"},
-})
+nb = nbf.v4.new_notebook(
+    cells=cells,
+    metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+)
 out = Path(__file__).resolve().parent.parent / "notebooks" / "03_search_race.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

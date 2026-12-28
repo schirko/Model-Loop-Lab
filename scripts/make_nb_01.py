@@ -28,7 +28,6 @@ The four pieces:
 | `SEED` | One number that fixes every random step |
 
 **To run in PyCharm:** open this file, choose the project's `.venv` as the kernel (top right of the notebook), then click **Run All**. The first run downloads about 11 MB of data into `data/`."""),
-
     md("## Step 1. Setup"),
     code("""import sys
 from pathlib import Path
@@ -52,8 +51,9 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font
 
 pd.set_option("display.max_columns", 12)
 print(f"Seed: {SEED}   Sample size: {SAMPLE_SIZE:,}   Test share: {TEST_SIZE:.0%}")"""),
-    md("""This prints the three settings every experiment shares. They live in `src/evaluate.py`, so changing one there changes it everywhere at once."""),
-
+    md(
+        """This prints the three settings every experiment shares. They live in `src/evaluate.py`, so changing one there changes it everywhere at once."""
+    ),
     md("""## Step 2. Load the full dataset
 
 ### What we're looking for
@@ -63,7 +63,6 @@ print(f"Plots: {len(X_full):,}   Features: {X_full.shape[1]}")
 X_full.iloc[:5, :10]"""),
     md("""### How to read it
 Each row is one 30 by 30 meter plot of the Roosevelt National Forest. The first ten columns are map measurements: elevation in meters, aspect (compass direction the slope faces), slope in degrees, distances to water, roads and past fire points, and hillshade (how much sun the plot gets at 9am, noon and 3pm). The remaining 44 columns are yes/no flags: 4 for wilderness area and 40 for soil type."""),
-
     code("""full_counts = (
     y_full.value_counts().sort_index()
     .rename(index=COVER_TYPES).rename("plots").to_frame()
@@ -78,7 +77,6 @@ The classes are very uneven. Lodgepole pine (48.8%) and Spruce/fir (36.5%) cover
 
 ### What's next and why
 581,012 plots is too many to train models on over and over in a loop. The next step takes a smaller sample without losing the rare cover types."""),
-
     md("""### The same counts as a chart
 Saved as `cover_types.png` for the project page and the presentation."""),
     code("""shares = (y_full.value_counts(normalize=True).rename(index=COVER_TYPES).sort_values())
@@ -94,7 +92,6 @@ save_web_chart(fig, "cover_types")
 plt.show()"""),
     md("""### How to read it
 One bar per cover type, longest at the top. The number at the end of each bar is its share of all plots. Lodgepole pine and Spruce/fir dwarf the rest; Cottonwood/willow barely shows."""),
-
     md("""## Step 3. Take the 20,000-plot sample
 
 ### What we're looking for
@@ -117,7 +114,6 @@ The two share columns match to within a hundredth of a percent. Even Cottonwood/
 
 ### What's next and why
 Now the sample has to be split, so models can be trained on some plots and tested on plots they have never seen."""),
-
     md("""## Step 4. Split into training and held-out plots
 
 ### What we're looking for
@@ -140,7 +136,6 @@ The first line gives the size of each side and how many plots appear in both. Th
 
 ### What's next and why
 With data and split fixed, the last piece is the scoring function itself."""),
-
     md("""## Step 5. Score models with `evaluate()`
 
 ### What we're looking for
@@ -161,7 +156,6 @@ Guessing scores 48.8%, exactly Lodgepole pine's share, because Lodgepole pine is
 
 ### What's next and why
 Before trusting `evaluate()` inside a loop that calls it hundreds of times, we need to know it gives the same answer every time and has no side effects."""),
-
     md("""## Step 6. Check that scoring is repeatable
 
 ### What we're looking for
@@ -182,7 +176,6 @@ Identical scores and an untrained original mean any difference between two model
 
 ### What's next and why
 The shared pieces work on the real data. Now they can be trusted to record the official baseline."""),
-
     md("""## Step 7. Record the baseline
 
 ### What we're looking for
@@ -211,7 +204,6 @@ That gap is exactly what the evolution loop can work on. Settings such as maximu
 
 ### What's next and why
 A single accuracy number hides where the mistakes are. With cover types this uneven, the tree could be strong on the common types and weak on the rare ones."""),
-
     md("""### The baseline in one chart
 Saved as `baseline_scores.png`."""),
     code("""labels = ["Always guess\\nLodgepole pine", "Plain tree on\\nheld-out plots", "Plain tree on its\\nown training plots"]
@@ -228,7 +220,6 @@ save_web_chart(fig, "baseline_scores")
 plt.show()"""),
     md("""### How to read it
 Gray is the floor: always guessing the most common cover type. Green is the baseline, the plain tree on plots it never saw. Amber is the same tree on the plots it learned from. The gap between green and gray is what the map features are worth. The gap between amber and green is overfitting."""),
-
     md("""## Step 8. Which cover types does the baseline get right?
 
 ### What we're looking for
@@ -253,7 +244,6 @@ One caution about small numbers: with only 23 Cottonwood/willow plots held out, 
 
 ### What's next and why
 The table says how often each type is missed but not what it gets mistaken for. The next chart shows that."""),
-
     md("""### Recall by cover type as a chart
 Saved as `cover_type_recall.png`."""),
     code("""recall = report["recall"].sort_values()
@@ -273,7 +263,6 @@ save_web_chart(fig, "cover_type_recall")
 plt.show()"""),
     md("""### How to read it
 One bar per cover type, weakest at the bottom. The dashed line is the overall accuracy. Amber bars are more than 5 points below it, the cover types the baseline clearly struggles with; green bars are within 5 points of it or above."""),
-
     md("""## Step 9. What gets confused with what?
 
 ### What we're looking for
@@ -309,7 +298,6 @@ Those neighbor pairs are where a better model has the most to gain. A model that
 
 ### What's next and why
 The baseline is recorded. The last step saves it where the website can read it."""),
-
     md("""### Why the neighbors get confused: elevation
 Elevation is the strongest single clue to which trees grow on a plot. If two cover types grow over the same range of elevations, the tree has to rely on weaker clues to tell them apart. Saved as `elevation_by_type.png`."""),
     code("""order = (X.assign(cover=y.map(COVER_TYPES)).groupby("cover")["Elevation"].median().sort_values().index)
@@ -335,7 +323,6 @@ The cover types form a ladder up the mountain: Cottonwood/willow, Ponderosa pine
 
 ### What's next and why
 The baseline and its weaknesses are now clear. The last step saves the baseline where the website can read it."""),
-
     md("""## Step 10. Save the baseline for the website
 
 ### What we're looking for
@@ -368,7 +355,6 @@ python scripts/build_site.py
 ```
 
 The build should list `baseline.json` under "Real results used." Then notebook 02 starts the evolution loop and tries to beat this number."""),
-
     md("""## Summary
 
 | Check | Result |
@@ -384,10 +370,13 @@ The build should list `baseline.json` under "Real results used." Then notebook 0
 The data and scoring checks also run automatically in `tests/test_evaluate.py` every time `python -m pytest` runs, on a small made-up dataset so they don't need the download."""),
 ]
 
-nb = nbf.v4.new_notebook(cells=cells, metadata={
-    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-    "language_info": {"name": "python"},
-})
+nb = nbf.v4.new_notebook(
+    cells=cells,
+    metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+)
 out = Path(__file__).resolve().parent.parent / "notebooks" / "01_data_and_baseline.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

@@ -2,9 +2,8 @@
 
 from pathlib import Path
 
-import pytest
-
 import build_site
+import pytest
 
 
 def test_read_env_skips_comments_and_quotes(tmp_path):
@@ -89,6 +88,7 @@ def test_add_portfolio_chrome_puts_bar_first_in_body():
 
 def _write_notebook(path, with_output):
     import nbformat
+
     cell = nbformat.v4.new_code_cell("print('hello')")
     if with_output:
         cell.outputs = [nbformat.v4.new_output("stream", name="stdout", text="hello\n")]
@@ -131,6 +131,7 @@ def test_build_stops_if_portfolio_files_change(tmp_path, monkeypatch):
         site_dir.mkdir()
         (site_dir.parent / "index.html").write_text("OVERWRITTEN", encoding="utf-8")
         return []
+
     monkeypatch.setattr(build_site, "_build", bad_build)
     with pytest.raises(SystemExit, match="index.html"):
         build_site.build(scott / "model-loop-lab")
@@ -139,8 +140,12 @@ def test_build_stops_if_portfolio_files_change(tmp_path, monkeypatch):
 def test_no_project_code_names_the_portfolio_page():
     """No script in this project refers to the portfolio's index.html or styles.css by path."""
     root = Path(build_site.ROOT)
-    files = list((root / "scripts").glob("*.py")) + list((root / "scripts").glob("*.js")) + \
-        list((root / "presentation").glob("*.py")) + list((root / "presentation").glob("*.js"))
+    files = (
+        list((root / "scripts").glob("*.py"))
+        + list((root / "scripts").glob("*.js"))
+        + list((root / "presentation").glob("*.py"))
+        + list((root / "presentation").glob("*.js"))
+    )
     for f in files:
         text = f.read_text(encoding="utf-8")
         for bad in ("scott/index.html", "scott\\index.html", "scott/styles.css", "scott\\styles.css"):
@@ -178,10 +183,12 @@ def test_build_fills_the_milestone_line_and_table(tmp_path, monkeypatch):
     (src / "data").mkdir(parents=True)
     markers = "\n".join(build_site.REQUIRED_MARKERS.values())
     (src / "index.html").write_text(
-        markers + "<p><!-- milestone-line -->Milestones<!-- /milestone-line --></p>", encoding="utf-8")
+        markers + "<p><!-- milestone-line -->Milestones<!-- /milestone-line --></p>", encoding="utf-8"
+    )
     (src / "milestones").mkdir()
     (src / "milestones" / "index.html").write_text(
-        markers + "<!-- milestone-table -->filled at build<!-- /milestone-table -->", encoding="utf-8")
+        markers + "<!-- milestone-table -->filled at build<!-- /milestone-table -->", encoding="utf-8"
+    )
     docs = tmp_path / "docs"
     docs.mkdir()
     (docs / "Site-Milestones.md").write_text(MILESTONES_MD, encoding="utf-8")
@@ -211,11 +218,13 @@ def test_the_real_milestone_file_reads_cleanly():
 def test_published_notebooks_leave_out_warning_messages(tmp_path):
     """B-011: warnings name local folders on the PC, so the published page drops them; real output stays."""
     import nbformat
+
     nb = nbformat.v4.new_notebook()
     cell = nbformat.v4.new_code_cell("x = 1")
     cell.outputs = [
-        nbformat.v4.new_output("stream", name="stderr",
-                               text="C:\\Users\\someone\\lib\\site.py:12: FutureWarning: this will change\n"),
+        nbformat.v4.new_output(
+            "stream", name="stderr", text="C:\\Users\\someone\\lib\\site.py:12: FutureWarning: this will change\n"
+        ),
         nbformat.v4.new_output("stream", name="stdout", text="Accuracy 87.26%\n"),
     ]
     nb.cells = [cell]

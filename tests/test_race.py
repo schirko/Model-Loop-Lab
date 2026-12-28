@@ -1,10 +1,9 @@
 import random
 
-import pandas as pd
 import pytest
 
 import src.race as race
-from src.evolve import SEARCH_SPACE, Settings, random_settings
+from src.evolve import Settings, random_settings
 
 
 def fake_score(s: Settings) -> float:
@@ -24,7 +23,8 @@ def test_tracker_counts_only_new_settings():
 def test_tracker_stops_at_budget():
     t = race.Tracker(budget=2, score_fn=fake_score)
     rng = random.Random(1)
-    t.score(random_settings(rng)); t.score(random_settings(rng))
+    t.score(random_settings(rng))
+    t.score(random_settings(rng))
     with pytest.raises(race.BudgetSpent):
         while True:
             t.score(random_settings(rng))
@@ -33,8 +33,11 @@ def test_tracker_stops_at_budget():
 
 def test_shared_cache_scores_each_model_once():
     calls = []
+
     def counting(s):
-        calls.append(s); return fake_score(s)
+        calls.append(s)
+        return fake_score(s)
+
     cache = {}
     s = random_settings(random.Random(2))
     race.Tracker(5, counting, cache).score(s)
@@ -77,5 +80,5 @@ def test_summary_and_web(results):
     assert web["trials"] == 12 and web["seeds"] == [0, 1]
     for m in race.METHODS:
         assert len(web[m]) == 12
-        assert all(a <= b for a, b in zip(web[m], web[m][1:]))
+        assert all(a <= b for a, b in zip(web[m], web[m][1:], strict=False))
         assert len(web[m + "_runs"]) == 2

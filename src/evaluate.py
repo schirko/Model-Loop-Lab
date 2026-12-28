@@ -29,9 +29,9 @@ from sklearn.model_selection import train_test_split
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_HOME = PROJECT_ROOT / "data"
 
-SEED = 42            # one seed for every random step, so results repeat exactly
+SEED = 42  # one seed for every random step, so results repeat exactly
 SAMPLE_SIZE = 20_000  # plots used by the experiments (the full set has 581,012)
-TEST_SIZE = 0.25      # share of the sample held out for scoring
+TEST_SIZE = 0.25  # share of the sample held out for scoring
 
 # The seven forest cover types, by the number the dataset uses for each.
 COVER_TYPES = {
@@ -65,9 +65,7 @@ def stratified_sample(
     """
     if size >= len(X):
         return X.reset_index(drop=True), y.reset_index(drop=True)
-    X_s, _, y_s, _ = train_test_split(
-        X, y, train_size=size, stratify=y, random_state=seed
-    )
+    X_s, _, y_s, _ = train_test_split(X, y, train_size=size, stratify=y, random_state=seed)
     return X_s.reset_index(drop=True), y_s.reset_index(drop=True)
 
 
@@ -89,13 +87,9 @@ def load_covertype(
     return stratified_sample(X, y, size=sample_size, seed=seed)
 
 
-def make_split(
-    X: pd.DataFrame, y: pd.Series, test_size: float = TEST_SIZE, seed: int = SEED
-) -> Split:
+def make_split(X: pd.DataFrame, y: pd.Series, test_size: float = TEST_SIZE, seed: int = SEED) -> Split:
     """Split plots into training and held-out test sets, stratified by cover type."""
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, stratify=y, random_state=seed
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, stratify=y, random_state=seed)
     return Split(X_train, X_test, y_train, y_test)
 
 
@@ -121,13 +115,15 @@ def cover_type_report(y_true: pd.Series, y_pred: pd.Series) -> pd.DataFrame:
         actual = y_true == code
         called = y_pred == code
         hits = int((actual & called).sum())
-        rows.append({
-            "cover_type": name,
-            "plots": int(actual.sum()),
-            "correct": hits,
-            "recall": hits / actual.sum() if actual.sum() else float("nan"),
-            "precision": hits / called.sum() if called.sum() else float("nan"),
-        })
+        rows.append(
+            {
+                "cover_type": name,
+                "plots": int(actual.sum()),
+                "correct": hits,
+                "recall": hits / actual.sum() if actual.sum() else float("nan"),
+                "precision": hits / called.sum() if called.sum() else float("nan"),
+            }
+        )
     return pd.DataFrame(rows).set_index("cover_type")
 
 

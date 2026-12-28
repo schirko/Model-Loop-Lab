@@ -34,8 +34,10 @@ def test_creates_the_folder(tmp_path):
 
 def test_save_web_chart_writes_png(tmp_path):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     from src.web_results import save_web_chart
 
     fig, ax = plt.subplots()
@@ -48,8 +50,10 @@ def test_save_web_chart_writes_png(tmp_path):
 
 def test_save_web_chart_rejects_bad_names(tmp_path):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     from src.web_results import save_web_chart
 
     fig, _ = plt.subplots()

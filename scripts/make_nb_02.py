@@ -32,7 +32,6 @@ The loop works like evolution in miniature:
 Then back to Build, for 20 generations. The only thing guiding the loop is the score.
 
 **To run in PyCharm:** open this file, choose the project's `.venv` as the kernel, then click **Run All**. Or from the terminal: `.venv\\Scripts\\python -m nbconvert --to notebook --execute --inplace notebooks/02_evolution_loop.ipynb`."""),
-
     md("""## Step 1. Setup
 
 ### What we're looking for
@@ -70,7 +69,6 @@ Same plots, same split, same scoring function. Any model in this notebook that s
 
 ### What's next and why
 Before running the loop, it helps to see exactly which settings it is allowed to change."""),
-
     md("""## Step 2. The settings the loop can change
 
 ### What we're looking for
@@ -98,7 +96,6 @@ There are 5,670 combinations. The loop will try around 150 of them, so it has to
 
 ### What's next and why
 The "change them a little" part is the heart of the loop, so the next step shows exactly what a change looks like."""),
-
     md("""## Step 3. How a child is made
 
 ### What we're looking for
@@ -128,7 +125,6 @@ Children look like their parents. Because each step is small, a good model's chi
 
 ### What's next and why
 With the rules clear, the next step builds and scores generation 1: ten models with completely random settings."""),
-
     md("""## Step 4. Generation 1: ten random models
 
 ### What we're looking for
@@ -174,7 +170,6 @@ The table already hints at what works:
 
 ### What's next and why
 Generation 1 is pure chance, and chance already found +10 points. The real question is whether keeping the best and changing them a little keeps climbing from there, so the next step runs all 20 generations."""),
-
     md("""## Step 5. Run all 20 generations
 
 ### What we're looking for
@@ -204,7 +199,6 @@ One line per generation: the best and the median (middle) score of its ten model
 
 ### What's next and why
 A list of numbers is hard to read at a glance, so the next step puts the whole run on one chart."""),
-
     md("""## Step 6. Generation by generation
 
 ### What we're looking for
@@ -245,7 +239,6 @@ The table gives each generation's best, median and worst score and how many mode
 
 ### What's next and why
 The run's results go to the website next, so the site's "The loop works" page shows real numbers instead of sample data."""),
-
     md("""## Step 7. Save the run for the website
 
 ### What we're looking for
@@ -266,7 +259,6 @@ The website now shows this run. Rerunning the notebook and the build updates the
 
 ### What's next and why
 The score says the loop's winner is better. The next three steps look inside it: which settings won, whether it fixed notebook 01's weak cover types, and whether it still memorizes."""),
-
     md("""## Step 8. Which settings won?
 
 ### What we're looking for
@@ -311,7 +303,6 @@ The table counts the distinct models of each type the loop trained, with the bes
 
 ### What's next and why
 A higher overall score could hide a model that is better at the common trees and worse at the rare ones. The next step checks the winner cover type by cover type."""),
-
     md("""## Step 9. Did the winner fix the weak cover types?
 
 ### What we're looking for
@@ -372,7 +363,6 @@ For each cover type, the share of its held-out plots each model found (recall, a
 
 ### What's next and why
 Notebook 01's other weakness was memorizing: 100% on training plots, 77.2% on new ones. The last check is whether the winner closed that gap."""),
-
     md("""## Step 10. Does the winner still memorize?
 
 ### What we're looking for
@@ -413,7 +403,6 @@ Each model's accuracy on its own 15,000 training plots and on the 5,000 held-out
 
 ### What's next and why
 That completes the look inside the winner. The summary below collects notebook 02's findings."""),
-
     md("""## Notebook 02 in short
 
 | Question | Answer |
@@ -427,10 +416,13 @@ That completes the look inside the winner. The summary below collects notebook 0
 **The honest answer to "can a program find better models on its own?"** Yes, by 10 points on this data. But a simple random search found almost all of it, and the loop then converged and stopped exploring. It also improved only what it was scored on, which left the rare cover types behind. Notebook 03 tests whether the loop is worth having at all, by racing it against random guessing and Optuna on the same budget."""),
 ]
 
-nb = nbf.v4.new_notebook(cells=cells, metadata={
-    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-    "language_info": {"name": "python"},
-})
+nb = nbf.v4.new_notebook(
+    cells=cells,
+    metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+)
 out = Path(__file__).resolve().parent.parent / "notebooks" / "02_evolution_loop.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

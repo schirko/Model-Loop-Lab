@@ -19,8 +19,8 @@ Typical use in a notebook:
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 import pandas as pd
 from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
@@ -34,10 +34,10 @@ from src.evaluate import SEED, Split, evaluate
 # ---------------------------------------------------------------------------
 MODEL_TYPES = ["decision_tree", "random_forest", "extra_trees"]
 MODEL_NAMES = {"decision_tree": "Decision tree", "random_forest": "Random forest", "extra_trees": "Extra trees"}
-N_ESTIMATORS = [25, 50, 100, 150, 200, 300]            # trees in a forest (ignored for a single tree)
-MAX_DEPTH = [6, 10, 14, 18, 22, 26, 30, 40, None]       # how many questions deep a tree may go; None = no limit
-MIN_SAMPLES_LEAF = [1, 2, 3, 4, 6, 8, 12]               # fewest plots a final answer must cover
-MAX_FEATURES = ["sqrt", 0.3, 0.5, 0.8, 1.0]             # share of map features each split may look at
+N_ESTIMATORS = [25, 50, 100, 150, 200, 300]  # trees in a forest (ignored for a single tree)
+MAX_DEPTH = [6, 10, 14, 18, 22, 26, 30, 40, None]  # how many questions deep a tree may go; None = no limit
+MIN_SAMPLES_LEAF = [1, 2, 3, 4, 6, 8, 12]  # fewest plots a final answer must cover
+MAX_FEATURES = ["sqrt", 0.3, 0.5, 0.8, 1.0]  # share of map features each split may look at
 
 SEARCH_SPACE = {
     "model": MODEL_TYPES,
@@ -110,8 +110,12 @@ def mutate(parent: Settings, rng: random.Random, changes: int = 1) -> Settings:
 
 def make_model(settings: Settings, seed: int = SEED):
     """Turn settings into an untrained scikit-learn model."""
-    common = dict(max_depth=settings.max_depth, min_samples_leaf=settings.min_samples_leaf,
-                  max_features=settings.max_features, random_state=seed)
+    common = {
+        "max_depth": settings.max_depth,
+        "min_samples_leaf": settings.min_samples_leaf,
+        "max_features": settings.max_features,
+        "random_state": seed,
+    }
     if settings.model == "decision_tree":
         return DecisionTreeClassifier(**common)
     forest = RandomForestClassifier if settings.model == "random_forest" else ExtraTreesClassifier
@@ -148,7 +152,7 @@ def evolve(
     scores: dict[Settings, float] = {}
 
     current: list[Settings] = []
-    while len(current) < population:          # generation 1: all random, no repeats
+    while len(current) < population:  # generation 1: all random, no repeats
         s = random_settings(rng)
         if s not in current:
             current.append(s)
@@ -160,7 +164,9 @@ def evolve(
             new = s not in scores
             if new:
                 scores[s] = float(settings_scorer(s) if settings_scorer else score_model(make_model(s, seed), split))
-            gen_rows.append({"generation": gen, "score": scores[s], "new": new, "label": s.label(), **s.as_dict(), "_s": s})
+            gen_rows.append(
+                {"generation": gen, "score": scores[s], "new": new, "label": s.label(), **s.as_dict(), "_s": s}
+            )
         gen_rows.sort(key=lambda r: r["score"], reverse=True)
         for rank, r in enumerate(gen_rows, 1):
             r["rank"] = rank
@@ -172,7 +178,7 @@ def evolve(
         survivors = [r["_s"] for r in gen_rows[:keep]]
         children: list[Settings] = []
         k = 0
-        while len(survivors) + len(children) < population:   # children from each survivor in turn
+        while len(survivors) + len(children) < population:  # children from each survivor in turn
             child = mutate(survivors[k % keep], rng)
             if child not in survivors and child not in children:
                 children.append(child)
@@ -186,12 +192,14 @@ def evolve(
 def generation_summary(log: pd.DataFrame) -> pd.DataFrame:
     """Best, median and worst score per generation, and how many models were new."""
     g = log.groupby("generation")
-    return pd.DataFrame({
-        "best": g["score"].max(),
-        "median": g["score"].median(),
-        "worst": g["score"].min(),
-        "new_models": g["new"].sum(),
-    })
+    return pd.DataFrame(
+        {
+            "best": g["score"].max(),
+            "median": g["score"].median(),
+            "worst": g["score"].min(),
+            "new_models": g["new"].sum(),
+        }
+    )
 
 
 def _clean(key: str, value):
@@ -226,22 +234,27 @@ def to_web(log: pd.DataFrame, baseline: dict, keep: int, sample_size: int) -> di
     gens = []
     for gen, row in summary.iterrows():
         top = log[(log.generation == gen) & (log["rank"] <= keep)].sort_values("rank")
-        gens.append({
-            "gen": int(gen),
-            "best": round(float(row.best), 4),
-            "median": round(float(row["median"]), 4),
-            "worst": round(float(row.worst), 4),
-            "top": [{
-                "model": MODEL_NAMES[r.model],
-                "params": {
-                    "n_estimators": "—" if r.model == "decision_tree" else int(r.n_estimators),
-                    "max_depth": "None" if pd.isna(r.max_depth) else int(r.max_depth),
-                    "min_samples_leaf": int(r.min_samples_leaf),
-                    "max_features": r.max_features,
-                },
-                "score": round(float(r.score), 4),
-            } for r in top.itertuples()],
-        })
+        gens.append(
+            {
+                "gen": int(gen),
+                "best": round(float(row.best), 4),
+                "median": round(float(row["median"]), 4),
+                "worst": round(float(row.worst), 4),
+                "top": [
+                    {
+                        "model": MODEL_NAMES[r.model],
+                        "params": {
+                            "n_estimators": "—" if r.model == "decision_tree" else int(r.n_estimators),
+                            "max_depth": "None" if pd.isna(r.max_depth) else int(r.max_depth),
+                            "min_samples_leaf": int(r.min_samples_leaf),
+                            "max_features": r.max_features,
+                        },
+                        "score": round(float(r.score), 4),
+                    }
+                    for r in top.itertuples()
+                ],
+            }
+        )
     population = int(log[log.generation == 1].shape[0])
     return {
         "dataset": f"Forest Covertype (stratified sample of {sample_size:,} plots)",

@@ -4,9 +4,8 @@ and every chart data file has the fields its page reads."""
 import json
 from pathlib import Path
 
-import pytest
-
 import build_site
+import pytest
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 PAGES = sorted(SITE.rglob("*.html"))
@@ -41,7 +40,7 @@ def test_search_compare_lines_never_go_down():
     for key in ("evolution", "optuna", "random"):
         line = d[key]
         assert len(line) == d["trials"]
-        assert all(a <= b for a, b in zip(line, line[1:])), f"{key} best-so-far dropped"
+        assert all(a <= b for a, b in zip(line, line[1:], strict=False)), f"{key} best-so-far dropped"
 
 
 def test_collapse_data_shape():
@@ -57,7 +56,6 @@ def test_baseline_data_shape():
     d = load("baseline")
     assert {"sample", "label", "score", "train_score"} <= d.keys()
     assert 0 < d["score"] <= d["train_score"] <= 1
-
 
 
 def test_overview_quotes_the_saved_baseline():
@@ -77,7 +75,6 @@ def test_overview_has_no_sample_numbers():
     assert "86.7%" not in page and "46.0%" not in page
 
 
-
 def test_overview_presentation_matches_the_deck():
     """The overview's slide count and download sizes must match the published deck."""
     info_path = SITE / "presentation" / "deck.json"
@@ -88,8 +85,13 @@ def test_overview_presentation_matches_the_deck():
     assert f"{info['slides']} slides" in page
     for size in info["sizes"].values():
         assert size in page, f"overview should show the file size {size}"
-    for name in ["cover.png", "model-loop-lab-story.pdf", "model-loop-lab-story.pptx",
-                 "model-loop-lab-story.html", "model-loop-lab-story-slides.zip"]:
+    for name in [
+        "cover.png",
+        "model-loop-lab-story.pdf",
+        "model-loop-lab-story.pptx",
+        "model-loop-lab-story.html",
+        "model-loop-lab-story-slides.zip",
+    ]:
         assert (SITE / "presentation" / name).exists(), name
 
 
@@ -111,6 +113,7 @@ def test_overview_quotes_the_saved_race_and_collapse():
 def test_github_links_use_the_repo_name():
     """The repo was renamed Model-Loop-Lab on 2026-12-10; no page or build template may use the old name."""
     import build_site
+
     assert build_site.REPO_URL == "https://github.com/schirko/Model-Loop-Lab"
     assert build_site.REPO_URL in build_site.BACKBAR
     for page in SITE.rglob("*.html"):
@@ -134,11 +137,14 @@ def test_overview_links_to_the_milestones_and_notebooks():
 def test_back_bar_links_to_the_milestones_page():
     """The portfolio asks every project's back bar to link its milestones page (2026-12-20)."""
     import build_site
+
     assert '/scott/model-loop-lab/milestones/">Milestones</a>' in build_site.BACKBAR
     for page in SITE.rglob("index.html"):
         html = page.read_text(encoding="utf-8")
-        links = html[html.index('class="sx-links"'):html.index("</span>", html.index('class="sx-links"'))]
-        assert 'href="/scott/model-loop-lab/milestones/">Milestones</a>' in links, f"add Milestones to the back bar of {page}"
+        links = html[html.index('class="sx-links"') : html.index("</span>", html.index('class="sx-links"'))]
+        assert 'href="/scott/model-loop-lab/milestones/">Milestones</a>' in links, (
+            f"add Milestones to the back bar of {page}"
+        )
 
 
 def test_pages_load_no_outside_scripts_and_no_inline_script():
@@ -146,6 +152,7 @@ def test_pages_load_no_outside_scripts_and_no_inline_script():
     Content-Security-Policy and nothing runs from another site. The offline presentation page is a
     single self-contained download, so it is the one exception."""
     import re
+
     for page in SITE.rglob("*.html"):
         if page.parent.name == "presentation":
             continue

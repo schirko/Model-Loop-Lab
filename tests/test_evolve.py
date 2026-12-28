@@ -54,11 +54,14 @@ def test_mutation_changes_exactly_one_setting_by_a_small_step():
             assert abs(values.index(getattr(child, key)) - values.index(getattr(parent, key))) == 1
 
 
-@pytest.mark.parametrize("model, cls", [
-    ("decision_tree", DecisionTreeClassifier),
-    ("random_forest", RandomForestClassifier),
-    ("extra_trees", ExtraTreesClassifier),
-])
+@pytest.mark.parametrize(
+    "model, cls",
+    [
+        ("decision_tree", DecisionTreeClassifier),
+        ("random_forest", RandomForestClassifier),
+        ("extra_trees", ExtraTreesClassifier),
+    ],
+)
 def test_make_model_builds_the_right_kind(model, cls):
     s = evo.Settings(model=model, n_estimators=50, max_depth=10, min_samples_leaf=2, max_features="sqrt")
     m = evo.make_model(s, seed=3)
@@ -76,14 +79,16 @@ def test_log_has_one_row_per_model_per_generation(split):
 def test_best_score_never_goes_down(split):
     log = evo.evolve(split, population=6, keep=2, generations=8, scorer=fake_scorer)
     best = evo.generation_summary(log)["best"].tolist()
-    assert all(a <= b for a, b in zip(best, best[1:]))
+    assert all(a <= b for a, b in zip(best, best[1:], strict=False))
 
 
 def test_survivors_are_not_retrained(split):
     calls = []
+
     def counting(model, s):
         calls.append(1)
         return fake_scorer(model, s)
+
     log = evo.evolve(split, population=6, keep=2, generations=5, scorer=counting)
     assert len(calls) == log["new"].sum()
     assert len(calls) <= 6 + 4 * (6 - 2)  # generation 1, then at most the children of each later generation

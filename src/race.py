@@ -18,11 +18,12 @@ Fair-play rules:
 * Each method is run with several search seeds, because notebook 02 showed how
   much one lucky first draw can matter.
 """
+
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 import pandas as pd
 
@@ -44,6 +45,7 @@ class Tracker:
     `cache` is shared by every run, so a model is trained at most once in the
     whole race; `seen` is this run's own memory of what it has tried.
     """
+
     budget: int
     score_fn: Callable[[Settings], float]
     cache: dict = field(default_factory=dict)
@@ -80,14 +82,14 @@ def run_evolution(tracker: Tracker, seed: int, generations: int = 100, split: Sp
     spent or `generations` have passed. A loop that stops finding new settings
     ends with part of its budget unused."""
     try:
-        evolve(split, population=10, keep=3, generations=generations, seed=seed,
-               settings_scorer=tracker.score)
+        evolve(split, population=10, keep=3, generations=generations, seed=seed, settings_scorer=tracker.score)
     except BudgetSpent:
         return
 
 
 def run_optuna(tracker: Tracker, seed: int, max_trials: int | None = None) -> None:
     import optuna
+
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed))
 
@@ -97,7 +99,7 @@ def run_optuna(tracker: Tracker, seed: int, max_trials: int | None = None) -> No
             return tracker.score(s)
         except BudgetSpent:
             trial.study.stop()
-            raise optuna.TrialPruned()
+            raise optuna.TrialPruned() from None
 
     study.optimize(objective, n_trials=max_trials or tracker.budget * 20)
 
@@ -105,14 +107,22 @@ def run_optuna(tracker: Tracker, seed: int, max_trials: int | None = None) -> No
 RUNNERS = {"random": run_random, "evolution": run_evolution, "optuna": run_optuna}
 
 
-def race(split: Split, budget: int = 50, seeds=(42, 1, 2, 3, 4), methods=METHODS,
-         score_fn: Callable[[Settings], float] | None = None, generations: int = 100,
-         on_run: Callable[[str, int, Tracker], None] | None = None) -> pd.DataFrame:
+def race(
+    split: Split,
+    budget: int = 50,
+    seeds=(42, 1, 2, 3, 4),
+    methods=METHODS,
+    score_fn: Callable[[Settings], float] | None = None,
+    generations: int = 100,
+    on_run: Callable[[str, int, Tracker], None] | None = None,
+) -> pd.DataFrame:
     """Run every method with every seed. Returns one row per model tried:
     method, seed, tried (1, 2, ...), score, best (best so far), label."""
     if score_fn is None:
+
         def score_fn(s: Settings) -> float:
             return evaluate(make_model(s, SEED), split)
+
     cache: dict = {}
     rows = []
     for method in methods:
@@ -147,15 +157,21 @@ def summarize(results: pd.DataFrame, target: float) -> pd.DataFrame:
     tried, and models needed to first reach `target` (median; runs that never
     got there are counted as not reaching it)."""
     per_run = results.groupby(["method", "seed"]).agg(final=("best", "max"), tried=("tried", "max"))
-    reach = (results[results["best"] >= target].groupby(["method", "seed"])["tried"].min())
+    reach = results[results["best"] >= target].groupby(["method", "seed"])["tried"].min()
     per_run["to_target"] = reach
     rows = []
     for m, g in per_run.groupby(level="method"):
-        rows.append({"method": METHOD_NAMES.get(m, m), "median best": g["final"].median(),
-                     "lowest best": g["final"].min(), "highest best": g["final"].max(),
-                     "models tried (median)": g["tried"].median(),
-                     "runs reaching target": f"{g['to_target'].notna().sum()} of {len(g)}",
-                     "models to target (median)": g["to_target"].median()})
+        rows.append(
+            {
+                "method": METHOD_NAMES.get(m, m),
+                "median best": g["final"].median(),
+                "lowest best": g["final"].min(),
+                "highest best": g["final"].max(),
+                "models tried (median)": g["tried"].median(),
+                "runs reaching target": f"{g['to_target'].notna().sum()} of {len(g)}",
+                "models to target (median)": g["to_target"].median(),
+            }
+        )
     order = {METHOD_NAMES[m]: i for i, m in enumerate(METHODS)}
     return pd.DataFrame(rows).sort_values("method", key=lambda c: c.map(order)).set_index("method")
 
@@ -164,17 +180,20 @@ def to_web(results: pd.DataFrame, budget: int, baseline: dict) -> dict:
     """search_compare.json for the site: median best-so-far curve per method
     (length = budget), plus each seed's final best and models tried."""
     curves = best_curves(results, budget)
-    out = {"dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
-           "metric": "accuracy on 5,000 held-out plots",
-           "baseline": round(float(baseline["score"]), 4),
-           "trials": budget,
-           "seeds": sorted(int(s) for s in results["seed"].unique())}
+    out = {
+        "dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
+        "metric": "accuracy on 5,000 held-out plots",
+        "baseline": round(float(baseline["score"]), 4),
+        "trials": budget,
+        "seeds": sorted(int(s) for s in results["seed"].unique()),
+    }
     for m in METHODS:
         cols = [c for c in curves.columns if c[0] == m]
         if not cols:
             continue
         out[m] = [round(float(v), 4) for v in curves[cols].median(axis=1)]
         g = results[results["method"] == m].groupby("seed")
-        out[m + "_runs"] = [{"seed": int(s), "best": round(float(x["best"].max()), 4), "tried": int(x["tried"].max())}
-                            for s, x in g]
+        out[m + "_runs"] = [
+            {"seed": int(s), "best": round(float(x["best"].max()), 4), "tried": int(x["tried"].max())} for s, x in g
+        ]
     return out

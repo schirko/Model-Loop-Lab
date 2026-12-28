@@ -1,6 +1,6 @@
 {
  "sample": false,
- "recorded": "2026-12-10",
+ "recorded": "2026-12-27",
  "dataset": "Forest Covertype (UCI), 20,000-plot stratified sample",
  "generative_model": "Gaussian mixture, one per cover type",
  "classifier": "Extra trees (Extra trees, 300 trees, depth 40, leaf 1, features 1.0)",

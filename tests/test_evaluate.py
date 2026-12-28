@@ -17,8 +17,12 @@ from src import evaluate as ev
 def small_data():
     """1,000 rows, 3 classes with one rare class, shaped like Covertype."""
     X, y = make_classification(
-        n_samples=1000, n_features=8, n_informative=5, n_classes=3,
-        weights=[0.6, 0.35, 0.05], random_state=0,
+        n_samples=1000,
+        n_features=8,
+        n_informative=5,
+        n_classes=3,
+        weights=[0.6, 0.35, 0.05],
+        random_state=0,
     )
     X = pd.DataFrame(X, columns=[f"f{i}" for i in range(8)])
     y = pd.Series(y + 1, name="cover_type")
@@ -139,6 +143,7 @@ def test_cover_type_report_counts_and_rates():
 
 def test_train_and_test_scores_shows_a_memorizing_tree(small_data):
     from sklearn.tree import DecisionTreeClassifier
+
     X, y = small_data
     split = ev.make_split(X, y, seed=0)
     train, test = ev.train_and_test_scores(DecisionTreeClassifier(random_state=0), split)
