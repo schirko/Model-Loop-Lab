@@ -212,6 +212,17 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-30: Instructions review answered; credits.csv added; four Desk items
+
+**Why:** the owner asked for a comparison of the shared instructions text (version 17) with this project's instructions, feedback on the text and on the Project Documents Standard (version 14), and the gaps against the standard. The new text matched the current instructions word for word, so nothing in the instructions box was lost. This project's own rules live in the Learning Guide, section 7; the owner was given the ones worth a "This project" heading (portfolio-repo ownership, calling `.venv\Scripts\python`, no notes before a real run, the six-part notebook layout, text-only notebook edits, the repo and folder names, no inline or outside scripts).
+
+**What changed:**
+- `docs/credits.csv` (standard 3.13), the one gap found: the Covertype data (CC BY 4.0, checked on its UCI page 2026-12-30), Plotly (MIT, from the file's own header) and the Newsreader and Public Sans fonts (SIL Open Font License 1.1). Listed in Disaster-Recovery.md, Section 3.
+- Four Desk items from the feedback: E-074 (say which kind of project), E-075 (business-only documents), E-076 (Disaster-Recovery wording), E-077 (a shared rule for publishing into another project's repository).
+- `docs\code-reviews\` is not created yet: it starts with the first review letter.
+
+**How it was checked:** the full suite passed (107 tests, including the recovery-document check that every listed file exists); the credits file reads as CSV with four rows.
+
 ### 2026-12-27: Every overview number pinned by a test (E-069); deploy keys checked (E-062)
 
 **Why:** the coding baseline (item 10) asks that numbers on pages come from saved results. The overview had about 60 typed numbers; only the baseline, the race's middle runs and the collapse's end points were checked by a test.

@@ -145,6 +145,7 @@ There are no secrets, passwords, API keys, databases or paid services in this pr
 | `docs/Disaster-Recovery.md` | This document |
 | `docs/Project-Brief.md` | Purpose, audience, goals, scope and constraints |
 | `docs/Learning-Guide.md` | What was built and why, in plain language; rules for working on the project |
+| `docs/credits.csv` | Every outside asset and its licence: the Covertype data, Plotly and the two fonts |
 | `docs/Technical-Design.md` | How the code is built: architecture, data files, commands, business rules with their tests, quality, code review log |
 | `docs/Security.md` | Threat model, protections, secrets (none), privacy, checklist before each push |
 | `docs/Fallback-Guide.md` | Rebuilding the code and local setup on a new PC (moved here from Section 4) |
@@ -355,6 +356,7 @@ Aim for one test a quarter: clone the repo into a temporary folder, follow `Fall
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | `docs/credits.csv` added (Section 3): the outside data, script and fonts with their licences. |
 | 2026-12-27 | Coding baseline adopted: `pyproject.toml`, `requirements-dev.txt`, `.pre-commit-config.yaml` and `baseline/` added (Section 3); `docs/Technical-Design.md` added; rebuilding the PC now also installs the development tools and hooks (`Fallback-Guide.md`, section 3). |
 | 2026-12-24 | Plotly served from `site/assets/` (Section 3, Section 7, Section 12 contacts); new chart scripts `loop.js`, `collapse.js`, `figures.js`; Section 7 links to the shared server document; preview command binds to 127.0.0.1 (Section 5); restore test part 1 (Section 13). |
 | 2026-12-22 | `presentation/package.json` gains an override (`image-size` 2.4.0) for two security alerts; `package-lock.json` refreshed. |
