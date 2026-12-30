@@ -212,6 +212,10 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-30: This project's rules added to the Claude instructions (E-079, E-074)
+
+The owner added a "This project" line ("a portfolio project, not a business") and a "This project's own rules" block to the Claude project instructions, taken from E-079: the Schirko repo boundary, calling `.venv\Scripts\python`, no notes before a real run, the six-part notebook step, text-only notebook edits, the repo and folder names, and no inline or outside scripts. The rules stay in the Learning Guide, section 7, with their reasons. E-079 closed; E-074 closed for this project (the shared line is the Desk's). No open Desk letters (checked 2026-12-30). Instructions version unchanged (17).
+
 ### 2026-12-30: Instructions review answered; credits.csv added; four Desk items
 
 **Why:** the owner asked for a comparison of the shared instructions text (version 17) with this project's instructions, feedback on the text and on the Project Documents Standard (version 14), and the gaps against the standard. The new text matched the current instructions word for word, so nothing in the instructions box was lost. This project's own rules live in the Learning Guide, section 7; the owner was given the ones worth a "This project" heading (portfolio-repo ownership, calling `.venv\Scripts\python`, no notes before a real run, the six-part notebook layout, text-only notebook edits, the repo and folder names, no inline or outside scripts).
