@@ -44,12 +44,13 @@ Every protection and check in the project: what could go wrong, what guards agai
 | **Local preview on this PC only** (2026-12-24) | The preview server is started with `--bind 127.0.0.1`, so it isn't reachable from the home network | Training Guide section 4, Disaster-Recovery Section 5 | Commands read 2026-12-24 (security checklist S53) |
 | **Recovery document kept current** | A new file or a loose package fails the tests | `tests/test_recovery_docs.py` | Runs with the full suite |
 
-**Security alerts on the packages** (GitHub Dependabot, checked 2026-12-22):
+**Security alerts on the packages** (GitHub Dependabot, checked 2026-12-22 and 2026-12-30):
 
 | Alert | Package (how it gets in) | What was done |
 |---|---|---|
 | #1 ICNS parser infinite loop; #2 JXL and HEIF parser infinite loops (High) | `image-size` 1.2.1, pulled in by pptxgenjs 4.0.1 (the newest pptxgenjs still asks for 1.x, and no fixed 1.x exists) | Overridden to `image-size` 2.4.0 in `presentation/package.json` ("overrides"), which fixes both. pptxgenjs never loads image-size (its code asks for a different module), and the deck only reads the project's own PNG charts, so the risk was never reachable; the override clears it anyway. Checked: `npm audit` finds 0 vulnerabilities, and a test deck with a chart image builds |
 | #3 ImageMath integer division and modulo crash (Moderate) | `pillow` 13.0.0, pulled in by matplotlib to save the notebook charts | No fixed release on PyPI yet (13.0.0 is the newest, checked 2026-12-22). Not reachable: the project never uses ImageMath and never opens TIFF files from outside; Pillow only writes its own charts. Raise the pin when a fixed release appears (open item E-059), rerun the notebooks and compare the numbers |
+| #4 `bleach.linkify(..., parse_email=True)` CPU exhaustion, GHSA-g75f-g53v-794x (Moderate; reported 2026-12-30) | `bleach` 6.4.0, pulled in by nbconvert to publish the notebooks as web pages | No fixed release (the advisory lists none). Not reachable: nbconvert only calls `bleach.clean()`, never `linkify` (checked in nbconvert's own code, 2026-12-30). The owner dismissed the alert on GitHub as "Vulnerable code is not actually used" (2026-12-30, E-078). The monthly `pip-audit` (E-060) shows when a fixed release appears |
 
 **Not yet in place:**
 - **Fonts from Google Fonts.** The stylesheet and font files still come from Google (no integrity hash is possible for Google's font stylesheet). Hosting them locally is open item E-019.
@@ -125,6 +126,7 @@ Run before every `git push` of this repo, and before each publish to the Schirko
 
 | Date | Change | How it was checked |
 |---|---|---|
+| 2026-12-30 | Dependabot alert #4 (bleach) checked and dismissed as not reached (E-078) | `pip-audit` on the locked packages (Claude's workspace) named bleach 6.4.0; nbconvert's code calls only `bleach.clean()`; the owner confirmed on GitHub that the alert names bleach, then dismissed it |
 | 2026-12-27 | S46 Done: no deploy keys on the repository (E-062) | The owner opened the repository's Settings → Deploy keys on GitHub: the list is empty |
 | 2026-12-27 | Coding baseline adopted: gitleaks runs on every commit once the owner installs it (E-070), adding to section 6's before-push check; Ruff's security rules (S) run on every commit | `ruff check` clean over the whole project |
 | 2026-12-24 | Published and checked live: Plotly from the site, no inline scripts, no local paths in notebooks 01 and 03; S17 Done, B-011 closed | Both chart pages and two notebook pages read on schirko.com in the browser pane |
@@ -185,7 +187,7 @@ Recorded 2026-12-24.
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S20 | Kept up to date and minimal | All | Partly | Every package pinned (see Controls: Pinned packages). Compared with the latest releases 2026-12-24: four Python pins (one changes results, so the notebooks must be rerun) and five Node pins are behind; none is a security fix. The pins were last raised 2026-11-28 | E-060 |
-| S21 | Dependency scanning | All | Done | 2026-12-24: `pip-audit` on `requirements-lock.txt` finds one advisory, Pillow, with no fixed release; not reachable (Pillow only saves the project's own charts; ImageMath and outside TIFF files are never used), tracked as E-059. `npm audit`: 0 (2026-12-22, after the `image-size` override). GitHub Dependabot alerts are on (section 4 above) | |
+| S21 | Dependency scanning | All | Done | 2026-12-24: `pip-audit` on `requirements-lock.txt` finds one advisory, Pillow, with no fixed release; not reachable (Pillow only saves the project's own charts; ImageMath and outside TIFF files are never used), tracked as E-059. 2026-12-30: a second, bleach (GHSA-g75f-g53v-794x), also with no fixed release and not reachable (nbconvert never calls `linkify`); alert #4 dismissed (E-078). `npm audit`: 0 (2026-12-22, after the `image-size` override). GitHub Dependabot alerts are on (section 4 above) | |
 | S22 | Secure configuration, no defaults | All, Server | Shared (project: schirko.com) | See the Hosted by line. The project ships no server, debug mode or default accounts | |
 | S23 | Security headers | Site | Shared (project: schirko.com) | See the Hosted by line. The project's own part, pages that work under a strict policy, is S11 | |
 | S24 | Outside scripts kept few and pinned | Site | Partly | No outside scripts: Plotly is served from the site (see Controls: Plotly served from the project's own files); live, checked on schirko.com 2026-12-24 (both chart pages load only `/scott/model-loop-lab/assets/` scripts, and their charts draw). One outside file remains: the Google Fonts stylesheet and fonts | E-019 |

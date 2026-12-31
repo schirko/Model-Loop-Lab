@@ -212,6 +212,10 @@ Newest first. Every addition, removal or change goes here. Each entry says what 
 - every number in notes, pages and slides is checked against the notebook's saved output;
 - pages are built and opened before publishing.
 
+### 2026-12-30: Dependabot alert #4 (bleach) dismissed (E-078)
+
+GitHub reported a new Moderate alert on the 2026-12-30 push. `pip-audit` on `requirements-lock.txt` (Claude's workspace) found it: bleach 6.4.0, GHSA-g75f-g53v-794x, CPU exhaustion in `bleach.linkify(..., parse_email=True)`, with no fixed release. bleach comes in with nbconvert, and nbconvert's code calls only `bleach.clean()`, so the weak function is never run. The owner opened the alert on GitHub, confirmed it names bleach, and dismissed it as "Vulnerable code is not actually used". Security.md (section 4 table, S21, change history) updated; the monthly `pip-audit` (E-060) will show a fixed release. Claude first tried to open the alert in the built-in browser, which isn't signed in to GitHub; the sign-in was refused and nothing was changed, and dismissing alerts stays an owner step.
+
 ### 2026-12-30: This project's rules added to the Claude instructions (E-079, E-074)
 
 The owner added a "This project" line ("a portfolio project, not a business") and a "This project's own rules" block to the Claude project instructions, taken from E-079: the Schirko repo boundary, calling `.venv\Scripts\python`, no notes before a real run, the six-part notebook step, text-only notebook edits, the repo and folder names, and no inline or outside scripts. The rules stay in the Learning Guide, section 7, with their reasons. E-079 closed; E-074 closed for this project (the shared line is the Desk's). No open Desk letters (checked 2026-12-30). Instructions version unchanged (17).
